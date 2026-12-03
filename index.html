@@ -2,195 +2,238 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Card Master Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Card Master Pro | Premium</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: system-ui, -apple-system, sans-serif;
-    background: #0a0e1a; color: #e2e8f0;
-    height: 100vh; overflow: hidden;
+  :root {
+    /* Paleta de colores Premium */
+    --bg-dark: #090a0f;
+    --bg-panel: rgba(20, 24, 35, 0.7);
+    --bg-panel-hover: rgba(30, 36, 50, 0.8);
+    --primary: #6366f1;
+    --primary-glow: rgba(99, 102, 241, 0.4);
+    --gold: #fbbf24;
+    --gold-glow: rgba(251, 191, 36, 0.3);
+    --green: #10b981;
+    --red: #ef4444;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: rgba(255, 255, 255, 0.08);
+    --radius: 16px;
+    --font-main: 'Outfit', sans-serif;
+    --font-card: 'Playfair Display', serif;
   }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  
+  body {
+    font-family: var(--font-main);
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    height: 100vh;
+    overflow: hidden;
+    background-image: 
+      radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+      radial-gradient(circle at 85% 30%, rgba(251, 191, 36, 0.05) 0%, transparent 50%);
+  }
+
   .hidden { display: none !important; }
   .screen { height: 100vh; }
 
-  /* ===== SETUP ===== */
+  /* ===== SETUP SCREEN ===== */
   #setup-screen {
     display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(ellipse at center, #1a2340 0%, #0a0e1a 100%);
+    padding: 1rem;
   }
   .setup-card {
-    background: #1a1f33; padding: 2.5rem 2rem; border-radius: 20px;
-    max-width: 400px; width: 90%;
-    box-shadow: 0 20px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08);
-    border: 1px solid #2a3352;
+    background: var(--bg-panel);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 3rem 2.5rem;
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    max-width: 420px; width: 100%;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .setup-card h1 {
-    text-align: center; font-size: 1.8rem; margin-bottom: .5rem;
-    background: linear-gradient(135deg, #fbbf24, #f59e0b);
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .subtitle { text-align: center; color: #64748b; margin-bottom: 2rem; font-size: .85rem; }
-  .setup-card label { display: block; margin-bottom: .4rem; font-size: .85rem; color: #94a3b8; font-weight: 500; }
-  .setup-card input {
-    width: 100%; padding: .75rem 1rem; background: #0f1420;
-    border: 1px solid #2a3352; border-radius: 10px; color: #e2e8f0;
-    font-size: 1rem; outline: none; margin-bottom: 1rem; transition: border-color .2s;
-  }
-  .setup-card input:focus { border-color: #fbbf24; }
-  .btn {
-    padding: .75rem 1.5rem; border: none; border-radius: 10px; cursor: pointer;
-    font-size: 1rem; font-weight: 600; width: 100%; transition: all .2s;
-  }
-  .btn-primary { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #0a0e1a; }
-  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(251,191,36,.3); }
-  .btn-secondary { background: transparent; border: 1px solid #2a3352; color: #cbd5e1; }
-  .btn-secondary:hover { background: #1a1f33; border-color: #475569; }
-  .divider {
-    text-align: center; color: #475569; margin: 1.25rem 0; font-size: .8rem; position: relative;
-  }
-  .divider::before, .divider::after {
-    content: ''; position: absolute; top: 50%; width: 30%; height: 1px; background: #2a3352;
-  }
-  .divider::before { left: 0; } .divider::after { right: 0; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* ===== GAME ===== */
+  .logo-area { text-align: center; margin-bottom: 2rem; }
+  .logo-icon { font-size: 3rem; margin-bottom: 0.5rem; display: inline-block; filter: drop-shadow(0 0 15px var(--gold-glow)); }
+  .setup-card h1 {
+    font-family: var(--font-card); font-size: 2.2rem; font-weight: 800;
+    background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  .subtitle { text-align: center; color: var(--gold); font-size: 0.85rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-top: 0.5rem; }
+
+  .input-group { margin-bottom: 1.25rem; position: relative; }
+  .input-group label { display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+  .input-group input {
+    width: 100%; padding: 1rem; background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border); border-radius: 12px; color: #fff;
+    font-size: 1rem; font-family: var(--font-main); outline: none; transition: all 0.3s;
+  }
+  .input-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); background: rgba(0,0,0,0.5); }
+  
+  .btn {
+    width: 100%; padding: 1rem; border: none; border-radius: 12px; cursor: pointer;
+    font-size: 1rem; font-weight: 600; font-family: var(--font-main);
+    transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  }
+  .btn-primary { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #000; box-shadow: 0 4px 15px var(--gold-glow); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--gold-glow); filter: brightness(1.1); }
+  .btn-secondary { background: rgba(255,255,255,0.05); color: #fff; border: 1px solid var(--border); }
+  .btn-secondary:hover { background: rgba(255,255,255,0.1); }
+  .divider { display: flex; align-items: center; margin: 1.5rem 0; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .divider::before { margin-right: 1rem; } .divider::after { margin-left: 1rem; }
+
+  /* ===== GAME SCREEN ===== */
   #game-screen { display: flex; height: 100vh; }
+  
   .game-area {
     flex: 1; display: flex; flex-direction: column;
-    background: radial-gradient(ellipse at center, #1a3d2a 0%, #0a1a10 100%);
+    background: radial-gradient(circle at center, #111c18 0%, #090a0f 100%);
     position: relative;
   }
+  
   .game-header {
     display: flex; justify-content: space-between; align-items: center;
-    padding: .75rem 1.25rem; background: rgba(0,0,0,.3); backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(255,255,255,.05); z-index: 10;
+    padding: 1rem 2rem; background: var(--bg-panel); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border); z-index: 10;
   }
-  .game-title { font-weight: 700; color: #fbbf24; font-size: .95rem; letter-spacing: .5px; }
-  .score-display { font-size: .9rem; color: #cbd5e1; font-weight: 600; }
-  .score-value { color: #fbbf24; font-size: 1.1rem; margin-left: .25rem; }
-  .exit-btn {
-    background: transparent; border: 1px solid rgba(255,255,255,.15);
-    color: #cbd5e1; padding: .35rem .75rem; border-radius: 6px;
-    cursor: pointer; font-size: .8rem; transition: all .2s;
+  .brand { display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-card); font-weight: 800; font-size: 1.2rem; letter-spacing: 1px; }
+  .score-box {
+    display: flex; align-items: center; gap: 1rem; background: rgba(0,0,0,0.4);
+    padding: 0.5rem 1.25rem; border-radius: 50px; border: 1px solid var(--border);
   }
-  .exit-btn:hover { background: rgba(255,255,255,.1); }
+  .score-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+  .score-value { font-size: 1.5rem; font-weight: 800; color: var(--gold); text-shadow: 0 0 10px var(--gold-glow); }
+  .btn-exit { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; transition: 0.2s; font-size: 0.85rem; }
+  .btn-exit:hover { color: #fff; border-color: #fff; }
+
   .table {
-    flex: 1; display: flex; flex-direction: column; align-items: center;
-    justify-content: center; gap: 2rem; padding: 2rem; position: relative;
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; padding: 1rem;
   }
-  .card-container { perspective: 1000px; }
+  
+  .card-container { perspective: 1200px; }
   .playing-card {
-    width: 140px; height: 200px;
-    background: linear-gradient(135deg, #fff, #f0f0f0);
-    border-radius: 12px;
-    box-shadow: 0 20px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.1);
+    width: 160px; height: 240px; background: #fff; border-radius: 16px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    color: #1a1a1a; transition: transform .3s;
+    color: #1a1a1a; position: relative;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.1);
+    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-style: preserve-3d;
   }
   .playing-card.red { color: #dc2626; }
-  .playing-card .value { font-size: 3.5rem; font-weight: 800; line-height: 1; }
-  .playing-card .suit { font-size: 3rem; line-height: 1; margin-top: .25rem; }
-  .playing-card.dealing { animation: dealCard .5s ease-out; }
+  .playing-card .value { font-family: var(--font-card); font-size: 4.5rem; font-weight: 800; line-height: 1; }
+  .playing-card .suit { font-size: 3.5rem; line-height: 1; margin-top: 0.5rem; }
+  .playing-card.dealing { animation: dealCard 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
   @keyframes dealCard {
-    0% { transform: translateY(-80px) rotateY(180deg) scale(.8); opacity: 0; }
+    0% { transform: translateY(-100px) rotateY(180deg) scale(0.8); opacity: 0; }
     100% { transform: translateY(0) rotateY(0) scale(1); opacity: 1; }
   }
-  .controls { display: flex; gap: 1rem; }
-  .guess-btn {
-    padding: .9rem 2rem; border: none; border-radius: 12px;
-    font-size: 1rem; font-weight: 700; cursor: pointer; transition: all .2s;
-    text-transform: uppercase; letter-spacing: 1px;
-  }
-  .guess-btn.higher { background: linear-gradient(135deg,#10b981,#059669); color: #fff; box-shadow: 0 4px 12px rgba(16,185,129,.3); }
-  .guess-btn.lower { background: linear-gradient(135deg,#ef4444,#dc2626); color: #fff; box-shadow: 0 4px 12px rgba(239,68,68,.3); }
-  .guess-btn:hover:not(:disabled) { transform: translateY(-2px); }
-  .guess-btn:disabled { opacity: .5; cursor: not-allowed; }
-  .guess-btn:active:not(:disabled) { transform: translateY(0); }
-  .game-status {
-    color: #94a3b8; font-size: .9rem; min-height: 1.5rem;
-    text-align: center; font-weight: 500;
-  }
-  .game-status.win { color: #10b981; font-weight: 700; }
-  .game-status.lose { color: #ef4444; font-weight: 700; }
-  .game-status.tie { color: #fbbf24; font-weight: 700; }
 
-  /* ===== CHAT ===== */
+  .controls { display: flex; gap: 1.5rem; }
+  .guess-btn {
+    padding: 1rem 2.5rem; border: none; border-radius: 16px;
+    font-size: 1.1rem; font-weight: 800; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+    transition: all 0.2s; position: relative; overflow: hidden;
+    font-family: var(--font-main); display: flex; align-items: center; gap: 0.5rem;
+  }
+  .guess-btn.higher { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3); }
+  .guess-btn.lower { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3); }
+  .guess-btn:hover:not(:disabled) { transform: translateY(-3px); filter: brightness(1.1); }
+  .guess-btn:active:not(:disabled) { transform: translateY(0); }
+  .guess-btn:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(1); }
+
+  .game-status {
+    color: var(--text-muted); font-size: 1rem; text-align: center; font-weight: 600;
+    min-height: 1.5rem; letter-spacing: 0.5px; transition: color 0.3s;
+  }
+  .game-status.win { color: var(--green); text-shadow: 0 0 15px rgba(16, 185, 129, 0.5); }
+  .game-status.lose { color: var(--red); text-shadow: 0 0 15px rgba(239, 68, 68, 0.5); }
+  .game-status.tie { color: var(--gold); text-shadow: 0 0 15px var(--gold-glow); }
+
+  /* ===== CHAT PANEL ===== */
   .chat-panel {
-    width: 340px; background: #0f1420; border-left: 1px solid #1a1f33;
-    display: flex; flex-direction: column;
+    width: 380px; background: var(--bg-panel); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-left: 1px solid var(--border); display: flex; flex-direction: column;
+    box-shadow: -10px 0 30px rgba(0,0,0,0.3);
   }
   .chat-header {
-    padding: 1rem 1.25rem; background: #1a1f33; border-bottom: 1px solid #2a3352;
-    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.25rem; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.2);
   }
-  .chat-title { font-weight: 600; font-size: .9rem; color: #e2e8f0; }
+  .chat-title { font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+  .ai-avatar {
+    width: 36px; height: 36px; background: linear-gradient(135deg, #2a3352, #1a1f33);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border); font-size: 1.2rem; box-shadow: 0 0 10px rgba(0,0,0,0.5);
+  }
   .dealer-status {
-    font-size: .75rem; color: #64748b; padding: .2rem .5rem;
-    border-radius: 4px; background: #0f1420;
+    font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 50px;
+    background: rgba(255,255,255,0.05); color: var(--text-muted); transition: all 0.3s;
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
   }
-  .dealer-status.online { color: #10b981; background: rgba(16,185,129,.1); }
-  .chat-messages {
-    flex: 1; overflow-y: auto; padding: 1rem;
-    display: flex; flex-direction: column; gap: .75rem;
-  }
-  .chat-msg { display: flex; flex-direction: column; max-width: 85%; }
+  .dealer-status.online { color: var(--green); background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); }
+
+  .chat-messages { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; scroll-behavior: smooth; }
+  .chat-messages::-webkit-scrollbar { width: 6px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+  
+  .chat-msg { display: flex; flex-direction: column; max-width: 85%; animation: msgIn 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
   .chat-msg.own { align-self: flex-end; align-items: flex-end; }
   .chat-msg.dealer { align-self: flex-start; align-items: flex-start; }
-  .dealer-name { font-size: .7rem; color: #fbbf24; margin-bottom: .25rem; font-weight: 600; }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(10px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  
+  .dealer-name { font-size: 0.7rem; color: var(--gold); margin-bottom: 0.3rem; margin-left: 0.5rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
   .chat-msg .bubble {
-    padding: .6rem .85rem; border-radius: 12px; font-size: .9rem;
-    line-height: 1.4; word-wrap: break-word; animation: msgIn .2s ease-out;
+    padding: 0.8rem 1.1rem; border-radius: 16px; font-size: 0.95rem; line-height: 1.4; word-wrap: break-word;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: relative;
   }
-  .chat-msg.own .bubble { background: #2a3352; color: #e2e8f0; border-bottom-right-radius: 4px; }
-  .chat-msg.dealer .bubble {
-    background: #1a1f33; color: #e2e8f0; border: 1px solid #2a3352; border-bottom-left-radius: 4px;
-  }
-  @keyframes msgIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-  .chat-waiting {
-    flex: 1; display: flex; flex-direction: column; align-items: center;
-    justify-content: center; padding: 2rem; text-align: center; gap: 1rem;
-  }
-  .chat-waiting p { color: #94a3b8; font-size: .85rem; }
-  .chat-waiting .hint { color: #64748b; font-size: .75rem; font-style: italic; }
-  .game-code-box {
-    background: #1a1f33; border: 2px dashed #fbbf24; padding: 1rem;
-    border-radius: 10px; font-size: 1.6rem; font-weight: 700;
-    letter-spacing: .25rem; color: #fbbf24;
-    font-family: 'Courier New', monospace; user-select: all; width: 100%;
-  }
-  .copy-btn {
-    background: #2a3352; border: none; color: #cbd5e1; padding: .5rem 1rem;
-    border-radius: 6px; cursor: pointer; font-size: .8rem; font-weight: 600;
-  }
-  .copy-btn:hover { background: #3a4562; }
-  .chat-form {
-    display: flex; gap: .5rem; padding: 1rem; background: #1a1f33;
-    border-top: 1px solid #2a3352;
-  }
-  .chat-form input {
-    flex: 1; padding: .7rem 1rem; background: #0f1420;
-    border: 1px solid #2a3352; border-radius: 24px; color: #e2e8f0;
-    font-size: .9rem; outline: none;
-  }
-  .chat-form input:focus { border-color: #fbbf24; }
-  .chat-form input:disabled { opacity: .5; }
-  .chat-form button {
-    width: 42px; height: 42px; border-radius: 50%; border: none;
-    background: #fbbf24; color: #0a0e1a; font-size: 1rem;
-    font-weight: 700; cursor: pointer; transition: transform .1s;
-  }
-  .chat-form button:active { transform: scale(.95); }
-  .chat-form button:disabled { opacity: .5; cursor: not-allowed; }
+  .chat-msg.own .bubble { background: linear-gradient(135deg, var(--primary), #4f46e5); color: #fff; border-bottom-right-radius: 4px; }
+  .chat-msg.dealer .bubble { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border); border-bottom-left-radius: 4px; }
 
-  @media (max-width: 768px) {
+  .chat-waiting { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; text-align: center; gap: 1.5rem; }
+  .waiting-icon { font-size: 3rem; animation: pulse 2s infinite; }
+  @keyframes pulse { 0% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); opacity: 0.8; } }
+  .chat-waiting p { color: var(--text-muted); font-size: 0.9rem; }
+  .game-code-box {
+    background: rgba(0,0,0,0.4); border: 2px dashed var(--gold); padding: 1.25rem;
+    border-radius: 12px; font-size: 2rem; font-weight: 800; letter-spacing: 0.5rem; color: var(--gold);
+    font-family: monospace; user-select: all; width: 100%; box-shadow: inset 0 0 20px rgba(251, 191, 36, 0.05);
+  }
+  .copy-btn { background: rgba(255,255,255,0.1); border: none; color: #fff; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: 0.2s; }
+  .copy-btn:hover { background: rgba(255,255,255,0.2); }
+
+  .chat-form { display: flex; gap: 0.75rem; padding: 1.25rem; background: rgba(0,0,0,0.2); border-top: 1px solid var(--border); }
+  .chat-form input {
+    flex: 1; padding: 0.9rem 1.2rem; background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border); border-radius: 50px; color: #fff; font-size: 0.95rem; outline: none; transition: 0.3s;
+  }
+  .chat-form input:focus { border-color: var(--primary); background: rgba(0,0,0,0.6); }
+  .chat-form button {
+    width: 48px; height: 48px; border-radius: 50%; border: none; background: var(--gold); color: #000;
+    display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 15px var(--gold-glow);
+  }
+  .chat-form button:hover:not(:disabled) { transform: scale(1.05); }
+  .chat-form button:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+  /* RESPONSIVE */
+  @media (max-width: 850px) {
     #game-screen { flex-direction: column; }
-    .chat-panel { width: 100%; height: 45vh; border-left: none; border-top: 1px solid #1a1f33; }
-    .game-area { height: 55vh; }
-    .playing-card { width: 100px; height: 145px; }
-    .playing-card .value { font-size: 2.5rem; }
+    .game-area { height: 50vh; min-height: 400px; }
+    .chat-panel { width: 100%; height: 50vh; border-left: none; border-top: 1px solid var(--border); }
+    .playing-card { width: 110px; height: 170px; }
+    .playing-card .value { font-size: 3rem; }
     .playing-card .suit { font-size: 2rem; }
+    .guess-btn { padding: 0.8rem 1.5rem; font-size: 0.95rem; }
+    .game-header { padding: 0.75rem 1rem; }
+    .table { gap: 1.5rem; }
   }
 </style>
 </head>
@@ -199,15 +242,27 @@
 <!-- SETUP -->
 <div id="setup-screen" class="screen">
   <div class="setup-card">
-    <h1>🎴 Card Master Pro</h1>
-    <p class="subtitle">The classic higher/lower card game with AI dealer</p>
-    <label for="name-input">Player name</label>
-    <input id="name-input" type="text" placeholder="Enter your name" maxlength="20" />
-    <button id="create-btn" class="btn btn-primary">New Game</button>
-    <div class="divider">or join a game</div>
-    <label for="code-input">Game ID</label>
-    <input id="code-input" type="text" placeholder="Enter 6-character code" maxlength="6" style="text-transform:uppercase" />
-    <button id="join-btn" class="btn btn-secondary">Join Game</button>
+    <div class="logo-area">
+      <span class="logo-icon">🃏</span>
+      <h1>Card Master</h1>
+      <p class="subtitle">Premium Edition</p>
+    </div>
+    
+    <div class="input-group">
+      <label for="name-input">Player Alias</label>
+      <input id="name-input" type="text" placeholder="Enter your name" maxlength="20" />
+    </div>
+    
+    <button id="create-btn" class="btn btn-primary">Create New Table</button>
+    
+    <div class="divider">or join existing</div>
+    
+    <div class="input-group">
+      <label for="code-input">Table Code</label>
+      <input id="code-input" type="text" placeholder="6-digit code" maxlength="6" style="text-transform:uppercase; text-align:center; letter-spacing:0.5rem; font-size:1.2rem;" />
+    </div>
+    
+    <button id="join-btn" class="btn btn-secondary">Join Table</button>
   </div>
 </div>
 
@@ -215,10 +270,14 @@
 <div id="game-screen" class="screen hidden">
   <div class="game-area">
     <header class="game-header">
-      <span class="game-title">🎴 CARD MASTER PRO</span>
-      <span class="score-display">Score: <span class="score-value" id="score">0</span></span>
-      <button class="exit-btn" id="exit-btn">Exit</button>
+      <div class="brand"><span style="color:var(--gold)">♠</span> CARD MASTER</div>
+      <div class="score-box">
+        <span class="score-label">Score</span>
+        <span class="score-value" id="score">0</span>
+      </div>
+      <button class="btn-exit" id="exit-btn">Exit</button>
     </header>
+    
     <main class="table">
       <div class="card-container">
         <div class="playing-card" id="playing-card">
@@ -226,29 +285,39 @@
           <div class="suit">?</div>
         </div>
       </div>
+      
       <div class="controls">
-        <button class="guess-btn higher" id="higher-btn">▲ Higher</button>
-        <button class="guess-btn lower" id="lower-btn">▼ Lower</button>
+        <button class="guess-btn higher" id="higher-btn">▲ HIGHER</button>
+        <button class="guess-btn lower" id="lower-btn">▼ LOWER</button>
       </div>
-      <div class="game-status" id="game-status">Press "New Game" to start</div>
+      
+      <div class="game-status" id="game-status">Place your bet</div>
     </main>
   </div>
 
   <aside class="chat-panel">
     <div class="chat-header">
-      <span class="chat-title">🤖 Dealer AI</span>
-      <span class="dealer-status" id="dealer-status">Connecting...</span>
+      <div class="chat-title">
+        <div class="ai-avatar">🤖</div>
+        <span>Dealer AI</span>
+      </div>
+      <span class="dealer-status" id="dealer-status">Connecting</span>
     </div>
+    
     <div class="chat-messages hidden" id="messages"></div>
+    
     <div class="chat-waiting" id="chat-waiting">
-      <p>Share this Game ID with the other player:</p>
+      <div class="waiting-icon">⏳</div>
+      <p>Share this code with your opponent</p>
       <div class="game-code-box" id="game-code">------</div>
-      <button class="copy-btn" id="copy-btn">Copy ID</button>
-      <p class="hint">Waiting for opponent to join...</p>
+      <button class="copy-btn" id="copy-btn">Copy Code</button>
     </div>
+    
     <form class="chat-form hidden" id="message-form">
       <input id="message-input" type="text" placeholder="Message the dealer..." autocomplete="off" required />
-      <button type="submit">➤</button>
+      <button type="submit">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+      </button>
     </form>
   </aside>
 </div>
@@ -309,7 +378,7 @@
     score = 0;
     scoreEl.textContent = '0';
     renderCard(currentCard, true);
-    setGameStatus('Guess if the next card is higher or lower', '');
+    setGameStatus('Guess the next card...', '');
     higherBtn.disabled = false;
     lowerBtn.disabled  = false;
   }
@@ -344,39 +413,21 @@
       higherBtn.disabled = false;
       lowerBtn.disabled  = false;
       setGameStatus('Guess the next card...', '');
-    }, 1300);
+    }, 1500);
   }
   higherBtn.addEventListener('click', () => guess('higher'));
   lowerBtn.addEventListener('click',  () => guess('lower'));
 
   // ===== CHAT STATE =====
-  let messages = [];        // { own: bool, text }
+  let messages = [];
   let peer = null, conn = null, connected = false, connectTimeout = null;
-      const ICE_CONFIG = {
+  const ICE_CONFIG = {
     iceServers: [
-      {
-        urls: "stun:stun.relay.metered.ca:80",
-      },
-      {
-        urls: "turn:global.relay.metered.ca:80",
-        username: "9247f77d1b19d93b26f7a189",
-        credential: "MOPPXlREFlarkW/3",
-      },
-      {
-        urls: "turn:global.relay.metered.ca:80?transport=tcp",
-        username: "9247f77d1b19d93b26f7a189",
-        credential: "MOPPXlREFlarkW/3",
-      },
-      {
-        urls: "turn:global.relay.metered.ca:443",
-        username: "9247f77d1b19d93b26f7a189",
-        credential: "MOPPXlREFlarkW/3",
-      },
-      {
-        urls: "turns:global.relay.metered.ca:443?transport=tcp",
-        username: "9247f77d1b19d93b26f7a189",
-        credential: "MOPPXlREFlarkW/3",
-      },
+      { urls: "stun:stun.relay.metered.ca:80" },
+      { urls: "turn:global.relay.metered.ca:80", username: "9247f77d1b19d93b26f7a189", credential: "MOPPXlREFlarkW/3" },
+      { urls: "turn:global.relay.metered.ca:80?transport=tcp", username: "9247f77d1b19d93b26f7a189", credential: "MOPPXlREFlarkW/3" },
+      { urls: "turn:global.relay.metered.ca:443", username: "9247f77d1b19d93b26f7a189", credential: "MOPPXlREFlarkW/3" },
+      { urls: "turns:global.relay.metered.ca:443?transport=tcp", username: "9247f77d1b19d93b26f7a189", credential: "MOPPXlREFlarkW/3" }
     ]
   };
 
@@ -389,7 +440,7 @@
       if (!m.own) {
         const name = document.createElement('div');
         name.className = 'dealer-name';
-        name.textContent = '🤖 Dealer';
+        name.textContent = 'Dealer';
         wrap.appendChild(name);
       }
       const bubble = document.createElement('div');
@@ -414,7 +465,7 @@
     chatWaiting.classList.remove('hidden');
     messageForm.classList.add('hidden');
     messagesEl.classList.add('hidden');
-    dealerStatus.textContent = 'Connecting...';
+    dealerStatus.textContent = 'Waiting';
     dealerStatus.classList.remove('online');
     gameCodeEl.textContent = code.toUpperCase();
   }
@@ -426,11 +477,7 @@
       connected = true;
       if (connectTimeout) { clearTimeout(connectTimeout); connectTimeout = null; }
       showChatConnected();
-      // "Greeting" automático del dealer (se añade localmente en ambos lados)
-      addMessage({
-        own: false,
-        text: "Welcome to the table! I'm your dealer. Good luck and enjoy the game. 🎴"
-      });
+      addMessage({ own: false, text: "Welcome to the high-stakes table. I'm your dealer. Good luck and enjoy the game. 🎴" });
     };
     if (conn.open) onOpen();
     else conn.on('open', onOpen);
@@ -467,8 +514,8 @@
     cleanup();
     gameScreen.classList.add('hidden');
     setupScreen.classList.remove('hidden');
-    createBtn.disabled = false; createBtn.textContent = 'New Game';
-    joinBtn.disabled = false;   joinBtn.textContent = 'Join Game';
+    createBtn.disabled = false; createBtn.textContent = 'Create New Table';
+    joinBtn.disabled = false;   joinBtn.textContent = 'Join Table';
     codeInput.value = '';
     nameInput.focus();
   }
@@ -486,7 +533,7 @@
     showChatWaiting(code);
 
     peer = new Peer('cmp-' + code, { debug: 1, config: ICE_CONFIG });
-    peer.on('open', () => { dealerStatus.textContent = 'Waiting...'; });
+    peer.on('open', () => { dealerStatus.textContent = 'Ready'; });
     peer.on('connection', (incoming) => {
       if (conn && conn.open) { incoming.close(); return; }
       conn = incoming;
@@ -494,7 +541,7 @@
     });
     peer.on('error', (err) => {
       console.error('Peer error:', err);
-      if (err.type === 'unavailable-id') alert('Game ID conflict. Try again.');
+      if (err.type === 'unavailable-id') alert('Table code conflict. Try again.');
       reset();
     });
   });
@@ -504,7 +551,7 @@
     const myName = nameInput.value.trim();
     const code = codeInput.value.trim().toLowerCase();
     if (!myName) return alert('Enter your name first');
-    if (code.length !== 6) return alert('Game ID must be 6 characters');
+    if (code.length !== 6) return alert('Code must be 6 characters');
 
     joinBtn.disabled = true; joinBtn.textContent = 'Connecting...';
     setupScreen.classList.add('hidden');
@@ -518,14 +565,14 @@
       setupConnection();
       connectTimeout = setTimeout(() => {
         if (!connected) {
-          alert('Could not connect. Check the Game ID and try again.');
+          alert('Could not connect. Check the code and try again.');
           reset();
         }
       }, 15000);
     });
     peer.on('error', (err) => {
       console.error('Peer error:', err);
-      if (err.type === 'peer-unavailable') alert('Game not found. Check the Game ID.');
+      if (err.type === 'peer-unavailable') alert('Table not found. Check the code.');
       else alert('Connection error: ' + err.type);
       reset();
     });
@@ -553,11 +600,11 @@
     try {
       await navigator.clipboard.writeText(code);
       copyBtn.textContent = 'Copied!';
-      setTimeout(() => { copyBtn.textContent = 'Copy ID'; }, 1500);
+      setTimeout(() => { copyBtn.textContent = 'Copy Code'; }, 2000);
     } catch (e) { alert('Copy this code: ' + code); }
   });
   exitBtn.addEventListener('click', () => {
-    if (confirm('Exit the game? Your score and chat will be lost.')) reset();
+    if (confirm('Exit the table? Your score and chat will be lost.')) reset();
   });
 
   // ===== KEYBOARD =====
