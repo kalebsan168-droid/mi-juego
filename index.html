@@ -1,624 +1,403 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Card Master Pro | Premium</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card Master Póker</title>
 <style>
-  :root {
-    /* Paleta de colores Premium */
-    --bg-dark: #090a0f;
-    --bg-panel: rgba(20, 24, 35, 0.7);
-    --bg-panel-hover: rgba(30, 36, 50, 0.8);
-    --primary: #6366f1;
-    --primary-glow: rgba(99, 102, 241, 0.4);
-    --gold: #fbbf24;
-    --gold-glow: rgba(251, 191, 36, 0.3);
-    --green: #10b981;
-    --red: #ef4444;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-    --border: rgba(255, 255, 255, 0.08);
-    --radius: 16px;
-    --font-main: 'Outfit', sans-serif;
-    --font-card: 'Playfair Display', serif;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  
-  body {
-    font-family: var(--font-main);
-    background-color: var(--bg-dark);
-    color: var(--text-main);
-    height: 100vh;
-    overflow: hidden;
-    background-image: 
-      radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
-      radial-gradient(circle at 85% 30%, rgba(251, 191, 36, 0.05) 0%, transparent 50%);
-  }
-
-  .hidden { display: none !important; }
-  .screen { height: 100vh; }
-
-  /* ===== SETUP SCREEN ===== */
-  #setup-screen {
-    display: flex; align-items: center; justify-content: center;
-    padding: 1rem;
-  }
-  .setup-card {
-    background: var(--bg-panel);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    padding: 3rem 2.5rem;
-    border-radius: 24px;
-    border: 1px solid var(--border);
-    max-width: 420px; width: 100%;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
-    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-
-  .logo-area { text-align: center; margin-bottom: 2rem; }
-  .logo-icon { font-size: 3rem; margin-bottom: 0.5rem; display: inline-block; filter: drop-shadow(0 0 15px var(--gold-glow)); }
-  .setup-card h1 {
-    font-family: var(--font-card); font-size: 2.2rem; font-weight: 800;
-    background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
-    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-    letter-spacing: -0.5px;
-  }
-  .subtitle { text-align: center; color: var(--gold); font-size: 0.85rem; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-top: 0.5rem; }
-
-  .input-group { margin-bottom: 1.25rem; position: relative; }
-  .input-group label { display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
-  .input-group input {
-    width: 100%; padding: 1rem; background: rgba(0,0,0,0.3);
-    border: 1px solid var(--border); border-radius: 12px; color: #fff;
-    font-size: 1rem; font-family: var(--font-main); outline: none; transition: all 0.3s;
-  }
-  .input-group input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); background: rgba(0,0,0,0.5); }
-  
-  .btn {
-    width: 100%; padding: 1rem; border: none; border-radius: 12px; cursor: pointer;
-    font-size: 1rem; font-weight: 600; font-family: var(--font-main);
-    transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
-  }
-  .btn-primary { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #000; box-shadow: 0 4px 15px var(--gold-glow); }
-  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--gold-glow); filter: brightness(1.1); }
-  .btn-secondary { background: rgba(255,255,255,0.05); color: #fff; border: 1px solid var(--border); }
-  .btn-secondary:hover { background: rgba(255,255,255,0.1); }
-  .divider { display: flex; align-items: center; margin: 1.5rem 0; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
-  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-  .divider::before { margin-right: 1rem; } .divider::after { margin-left: 1rem; }
-
-  /* ===== GAME SCREEN ===== */
-  #game-screen { display: flex; height: 100vh; }
-  
-  .game-area {
-    flex: 1; display: flex; flex-direction: column;
-    background: radial-gradient(circle at center, #111c18 0%, #090a0f 100%);
-    position: relative;
-  }
-  
-  .game-header {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 1rem 2rem; background: var(--bg-panel); backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--border); z-index: 10;
-  }
-  .brand { display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-card); font-weight: 800; font-size: 1.2rem; letter-spacing: 1px; }
-  .score-box {
-    display: flex; align-items: center; gap: 1rem; background: rgba(0,0,0,0.4);
-    padding: 0.5rem 1.25rem; border-radius: 50px; border: 1px solid var(--border);
-  }
-  .score-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
-  .score-value { font-size: 1.5rem; font-weight: 800; color: var(--gold); text-shadow: 0 0 10px var(--gold-glow); }
-  .btn-exit { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; transition: 0.2s; font-size: 0.85rem; }
-  .btn-exit:hover { color: #fff; border-color: #fff; }
-
-  .table {
-    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem; padding: 1rem;
-  }
-  
-  .card-container { perspective: 1200px; }
-  .playing-card {
-    width: 160px; height: 240px; background: #fff; border-radius: 16px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    color: #1a1a1a; position: relative;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.1);
-    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-    transform-style: preserve-3d;
-  }
-  .playing-card.red { color: #dc2626; }
-  .playing-card .value { font-family: var(--font-card); font-size: 4.5rem; font-weight: 800; line-height: 1; }
-  .playing-card .suit { font-size: 3.5rem; line-height: 1; margin-top: 0.5rem; }
-  .playing-card.dealing { animation: dealCard 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  @keyframes dealCard {
-    0% { transform: translateY(-100px) rotateY(180deg) scale(0.8); opacity: 0; }
-    100% { transform: translateY(0) rotateY(0) scale(1); opacity: 1; }
-  }
-
-  .controls { display: flex; gap: 1.5rem; }
-  .guess-btn {
-    padding: 1rem 2.5rem; border: none; border-radius: 16px;
-    font-size: 1.1rem; font-weight: 800; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
-    transition: all 0.2s; position: relative; overflow: hidden;
-    font-family: var(--font-main); display: flex; align-items: center; gap: 0.5rem;
-  }
-  .guess-btn.higher { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3); }
-  .guess-btn.lower { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3); }
-  .guess-btn:hover:not(:disabled) { transform: translateY(-3px); filter: brightness(1.1); }
-  .guess-btn:active:not(:disabled) { transform: translateY(0); }
-  .guess-btn:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(1); }
-
-  .game-status {
-    color: var(--text-muted); font-size: 1rem; text-align: center; font-weight: 600;
-    min-height: 1.5rem; letter-spacing: 0.5px; transition: color 0.3s;
-  }
-  .game-status.win { color: var(--green); text-shadow: 0 0 15px rgba(16, 185, 129, 0.5); }
-  .game-status.lose { color: var(--red); text-shadow: 0 0 15px rgba(239, 68, 68, 0.5); }
-  .game-status.tie { color: var(--gold); text-shadow: 0 0 15px var(--gold-glow); }
-
-  /* ===== CHAT PANEL ===== */
-  .chat-panel {
-    width: 380px; background: var(--bg-panel); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border-left: 1px solid var(--border); display: flex; flex-direction: column;
-    box-shadow: -10px 0 30px rgba(0,0,0,0.3);
-  }
-  .chat-header {
-    padding: 1.25rem; border-bottom: 1px solid var(--border);
-    display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.2);
-  }
-  .chat-title { font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
-  .ai-avatar {
-    width: 36px; height: 36px; background: linear-gradient(135deg, #2a3352, #1a1f33);
-    border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    border: 1px solid var(--border); font-size: 1.2rem; box-shadow: 0 0 10px rgba(0,0,0,0.5);
-  }
-  .dealer-status {
-    font-size: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 50px;
-    background: rgba(255,255,255,0.05); color: var(--text-muted); transition: all 0.3s;
-    font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
-  }
-  .dealer-status.online { color: var(--green); background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); }
-
-  .chat-messages { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; scroll-behavior: smooth; }
-  .chat-messages::-webkit-scrollbar { width: 6px; }
-  .chat-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
-  
-  .chat-msg { display: flex; flex-direction: column; max-width: 85%; animation: msgIn 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
-  .chat-msg.own { align-self: flex-end; align-items: flex-end; }
-  .chat-msg.dealer { align-self: flex-start; align-items: flex-start; }
-  @keyframes msgIn { from { opacity: 0; transform: translateY(10px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
-  
-  .dealer-name { font-size: 0.7rem; color: var(--gold); margin-bottom: 0.3rem; margin-left: 0.5rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
-  .chat-msg .bubble {
-    padding: 0.8rem 1.1rem; border-radius: 16px; font-size: 0.95rem; line-height: 1.4; word-wrap: break-word;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: relative;
-  }
-  .chat-msg.own .bubble { background: linear-gradient(135deg, var(--primary), #4f46e5); color: #fff; border-bottom-right-radius: 4px; }
-  .chat-msg.dealer .bubble { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid var(--border); border-bottom-left-radius: 4px; }
-
-  .chat-waiting { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; text-align: center; gap: 1.5rem; }
-  .waiting-icon { font-size: 3rem; animation: pulse 2s infinite; }
-  @keyframes pulse { 0% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(1); opacity: 0.8; } }
-  .chat-waiting p { color: var(--text-muted); font-size: 0.9rem; }
-  .game-code-box {
-    background: rgba(0,0,0,0.4); border: 2px dashed var(--gold); padding: 1.25rem;
-    border-radius: 12px; font-size: 2rem; font-weight: 800; letter-spacing: 0.5rem; color: var(--gold);
-    font-family: monospace; user-select: all; width: 100%; box-shadow: inset 0 0 20px rgba(251, 191, 36, 0.05);
-  }
-  .copy-btn { background: rgba(255,255,255,0.1); border: none; color: #fff; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: 0.2s; }
-  .copy-btn:hover { background: rgba(255,255,255,0.2); }
-
-  .chat-form { display: flex; gap: 0.75rem; padding: 1.25rem; background: rgba(0,0,0,0.2); border-top: 1px solid var(--border); }
-  .chat-form input {
-    flex: 1; padding: 0.9rem 1.2rem; background: rgba(0,0,0,0.4);
-    border: 1px solid var(--border); border-radius: 50px; color: #fff; font-size: 0.95rem; outline: none; transition: 0.3s;
-  }
-  .chat-form input:focus { border-color: var(--primary); background: rgba(0,0,0,0.6); }
-  .chat-form button {
-    width: 48px; height: 48px; border-radius: 50%; border: none; background: var(--gold); color: #000;
-    display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 15px var(--gold-glow);
-  }
-  .chat-form button:hover:not(:disabled) { transform: scale(1.05); }
-  .chat-form button:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
-
-  /* RESPONSIVE */
-  @media (max-width: 850px) {
-    #game-screen { flex-direction: column; }
-    .game-area { height: 50vh; min-height: 400px; }
-    .chat-panel { width: 100%; height: 50vh; border-left: none; border-top: 1px solid var(--border); }
-    .playing-card { width: 110px; height: 170px; }
-    .playing-card .value { font-size: 3rem; }
-    .playing-card .suit { font-size: 2rem; }
-    .guess-btn { padding: 0.8rem 1.5rem; font-size: 0.95rem; }
-    .game-header { padding: 0.75rem 1rem; }
-    .table { gap: 1.5rem; }
-  }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#090a0f;color:#f8fafc;height:100vh;height:100dvh;overflow:hidden}
+.hidden{display:none!important}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:.6rem 1rem;background:#252b3b}
+button:disabled{opacity:.4;cursor:default}
+.gold{background:#fbbf24;color:#000;font-weight:700}
+input{background:#0d1017;border:1px solid #303749;border-radius:10px;padding:.7rem;min-width:0;width:100%}
+#setup{height:100%;display:grid;place-items:center;padding:1rem}
+.box{width:100%;max-width:380px;background:#141823;border-radius:20px;padding:2rem;display:flex;flex-direction:column;gap:1rem;text-align:center}
+label.check{font-size:.85rem;color:#94a3b8;display:flex;gap:.5rem;text-align:left}
+label.check input{width:auto}
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;gap:.5rem;align-items:center;padding:.6rem 1rem;background:#141823}
+header b{flex:1}
+nav{display:none}
+main{flex:1;display:flex;min-height:0}
+#game{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;padding:1rem;background:radial-gradient(circle,#14532d,#090a0f);overflow:auto;text-align:center}
+.hand{display:flex;gap:.4rem;justify-content:center}
+.card{width:min(80px,16vw);aspect-ratio:2/3;background:#fff;color:#111;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;padding:0;border:3px solid transparent}
+.card.red{color:#dc2626}
+.card.back{background:repeating-linear-gradient(45deg,#3730a3 0 6px,#4f46e5 6px 12px)}
+.card.sel{border-color:#fbbf24;transform:translateY(-12px)}
+.card:disabled{opacity:1}
+#social{width:400px;display:flex;flex-direction:column;background:#111520;min-height:0}
+#list,#chat{flex:1;display:flex;flex-direction:column;min-height:0}
+#contacts{flex:1;overflow:auto}
+.contact{display:flex;gap:.8rem;align-items:center;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid #222838}
+.avatar{font-size:1.7rem}
+.info{flex:1;min-width:0}
+.info small{display:block;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{background:#10b981;border-radius:20px;padding:0 .5rem;font-size:.8rem}
+.tools{padding:.7rem;display:flex;flex-direction:column;gap:.5rem;border-top:1px solid #222838;font-size:.85rem}
+.row{display:flex;gap:.5rem}
+#chatHead{display:flex;gap:.7rem;align-items:center;padding:.6rem;border-bottom:1px solid #222838}
+#msgs{flex:1;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+.msg{max-width:82%;padding:.5rem .8rem;border-radius:12px;background:#252b3b;align-self:flex-start;overflow-wrap:anywhere}
+.msg.own{align-self:flex-end;background:#075e54}
+.msg.sys{align-self:center;font-size:.8rem;color:#fbbf24;background:#1c1a12;text-align:center}
+.msg time{font-size:.65rem;color:#cbd5e1;margin-left:.5rem}
+form{display:flex;gap:.5rem;padding:.6rem}
+@media(max-width:800px){
+  nav{display:block}
+  #social{width:100%}
+  main:not(.chatting) #social{display:none}
+  main.chatting #game{display:none}
+}
 </style>
 </head>
 <body>
 
-<!-- SETUP -->
-<div id="setup-screen" class="screen">
-  <div class="setup-card">
-    <div class="logo-area">
-      <span class="logo-icon">🃏</span>
-      <h1>Card Master</h1>
-      <p class="subtitle">Premium Edition</p>
-    </div>
-    
-    <div class="input-group">
-      <label for="name-input">Player Alias</label>
-      <input id="name-input" type="text" placeholder="Enter your name" maxlength="20" />
-    </div>
-    
-    <button id="create-btn" class="btn btn-primary">Create New Table</button>
-    
-    <div class="divider">or join existing</div>
-    
-    <div class="input-group">
-      <label for="code-input">Table Code</label>
-      <input id="code-input" type="text" placeholder="6-digit code" maxlength="6" style="text-transform:uppercase; text-align:center; letter-spacing:0.5rem; font-size:1.2rem;" />
-    </div>
-    
-    <button id="join-btn" class="btn btn-secondary">Join Table</button>
+<div id="setup">
+  <div class="box">
+    <h1>🃏 Card Master Póker</h1>
+    <input id="name" maxlength="20" placeholder="Tu apodo">
+    <label class="check"><input type="checkbox" id="remember"> Recordar mis contactos en este dispositivo (nunca los mensajes)</label>
+    <button class="gold" id="enter">Entrar a la mesa</button>
   </div>
 </div>
 
-<!-- GAME -->
-<div id="game-screen" class="screen hidden">
-  <div class="game-area">
-    <header class="game-header">
-      <div class="brand"><span style="color:var(--gold)">♠</span> CARD MASTER</div>
-      <div class="score-box">
-        <span class="score-label">Score</span>
-        <span class="score-value" id="score">0</span>
-      </div>
-      <button class="btn-exit" id="exit-btn">Exit</button>
-    </header>
-    
-    <main class="table">
-      <div class="card-container">
-        <div class="playing-card" id="playing-card">
-          <div class="value">?</div>
-          <div class="suit">?</div>
+<div id="app" class="hidden">
+  <header>
+    <b>♠ CARD MASTER</b>
+    <span>🪙 <span id="chips"></span></span>
+    <nav><button id="toggle">💬 / 🃏</button></nav>
+    <button id="exit">Salir</button>
+  </header>
+  <main>
+    <section id="game">
+      <div>Crupier</div>
+      <div class="hand" id="dealerHand"></div>
+      <div id="status"></div>
+      <div class="hand" id="myHand"></div>
+      <button class="gold" id="play"></button>
+      <small>Póker de 5 cartas. Apuesta: 10 fichas. Toca las cartas que quieras cambiar.</small>
+    </section>
+
+    <aside id="social">
+      <div id="list">
+        <div id="contacts"></div>
+        <div class="tools">
+          <div>Mi código: <b id="myCode">…</b> <button id="copy">Copiar</button></div>
+          <div class="row">
+            <input id="code" maxlength="8" placeholder="Código de tu contacto">
+            <button id="add" class="gold">Añadir</button>
+          </div>
+          <div id="net">Conectando…</div>
         </div>
       </div>
-      
-      <div class="controls">
-        <button class="guess-btn higher" id="higher-btn">▲ HIGHER</button>
-        <button class="guess-btn lower" id="lower-btn">▼ LOWER</button>
+      <div id="chat" class="hidden">
+        <div id="chatHead">
+          <button id="back">←</button>
+          <span class="avatar" id="chatAvatar"></span>
+          <div class="info"><span id="chatName"></span><small id="chatState"></small></div>
+        </div>
+        <div id="msgs"></div>
+        <form id="form">
+          <input id="text" maxlength="1000" placeholder="Mensaje" autocomplete="off">
+          <button class="gold">➤</button>
+        </form>
       </div>
-      
-      <div class="game-status" id="game-status">Place your bet</div>
-    </main>
-  </div>
-
-  <aside class="chat-panel">
-    <div class="chat-header">
-      <div class="chat-title">
-        <div class="ai-avatar">🤖</div>
-        <span>Dealer AI</span>
-      </div>
-      <span class="dealer-status" id="dealer-status">Connecting</span>
-    </div>
-    
-    <div class="chat-messages hidden" id="messages"></div>
-    
-    <div class="chat-waiting" id="chat-waiting">
-      <div class="waiting-icon">⏳</div>
-      <p>Share this code with your opponent</p>
-      <div class="game-code-box" id="game-code">------</div>
-      <button class="copy-btn" id="copy-btn">Copy Code</button>
-    </div>
-    
-    <form class="chat-form hidden" id="message-form">
-      <input id="message-input" type="text" placeholder="Message the dealer..." autocomplete="off" required />
-      <button type="submit">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
-      </button>
-    </form>
-  </aside>
+    </aside>
+  </main>
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
-(function () {
-  "use strict";
+"use strict";
+const $ = id => document.getElementById(id);
+const PREFIX = 'cmpk-', STORE = 'cardmaster-contactos';
 
-  // ===== DOM =====
-  const setupScreen = document.getElementById('setup-screen');
-  const gameScreen  = document.getElementById('game-screen');
-  const nameInput   = document.getElementById('name-input');
-  const codeInput   = document.getElementById('code-input');
-  const createBtn   = document.getElementById('create-btn');
-  const joinBtn     = document.getElementById('join-btn');
-  const exitBtn     = document.getElementById('exit-btn');
-  const scoreEl     = document.getElementById('score');
-  const playingCard = document.getElementById('playing-card');
-  const higherBtn   = document.getElementById('higher-btn');
-  const lowerBtn    = document.getElementById('lower-btn');
-  const gameStatus  = document.getElementById('game-status');
-  const dealerStatus= document.getElementById('dealer-status');
-  const messagesEl  = document.getElementById('messages');
-  const chatWaiting = document.getElementById('chat-waiting');
-  const gameCodeEl  = document.getElementById('game-code');
-  const copyBtn     = document.getElementById('copy-btn');
-  const messageForm = document.getElementById('message-form');
-  const messageInput= document.getElementById('message-input');
-  const sendBtn     = messageForm.querySelector('button[type=submit]');
+/* Pon aquí tu contraseña TURN (ayuda cuando las redes bloquean la conexión directa) */
+const TURN_USER = '9247f77d1b19d93b26f7a189', TURN_PASS = 'MOPPXlREFlarkW/3';
+const ice = [{urls:'stun:stun.l.google.com:19302'}];
+if (TURN_PASS !== 'CONTRASEÑA') ice.push({
+  urls:['turn:global.relay.metered.ca:80','turn:global.relay.metered.ca:443','turns:global.relay.metered.ca:443?transport=tcp'],
+  username:TURN_USER, credential:TURN_PASS
+});
 
-  // ===== CARD GAME =====
-  const SUITS  = ['♠','♥','♦','♣'];
-  const VALUES = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-  let currentCard = null, score = 0, gameLocked = false;
+const BOTS = [
+  {id:'bot1', name:'Don Farol', avatar:'🎩', replies:['¿Seguro que no vas de farol?','Yo nunca enseño mis cartas.','Sube la apuesta si te atreves.']},
+  {id:'bot2', name:'Lucky', avatar:'🍀', replies:['¡Hoy es tu día de suerte!','Siento una escalera cerca.','Baraja bien y confía.']},
+  {id:'bot3', name:'Profe Póker', avatar:'🤓', replies:['Consejo: conserva las parejas.','Con cuatro del mismo palo, cambia solo una.','Un as solo no suele bastar.']}
+];
 
-  function randomCard() {
-    const s = SUITS[Math.floor(Math.random()*4)];
-    const v = VALUES[Math.floor(Math.random()*13)];
-    return { suit: s, value: v, num: VALUES.indexOf(v) + 2 };
-  }
-  function renderCard(card, animate) {
-    playingCard.querySelector('.value').textContent = card.value;
-    playingCard.querySelector('.suit').textContent  = card.suit;
-    playingCard.classList.toggle('red', card.suit === '♥' || card.suit === '♦');
-    if (animate) {
-      playingCard.classList.remove('dealing');
-      void playingCard.offsetWidth;
-      playingCard.classList.add('dealing');
+let me, peer, remember, contacts, active, timer;
+
+const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(8)),
+  n => 'abcdefghjkmnpqrstuvwxyz23456789'[n % 31]).join('');
+const isCode = c => /^[a-z2-9]{8}$/.test(c);
+const cleanName = n => String(n || 'Jugador').slice(0,20);
+
+function save() {
+  if (!remember) return;
+  try {
+    localStorage.setItem(STORE, JSON.stringify({
+      code: me.code, name: me.name,
+      contacts: [...contacts.values()].filter(c => !c.bot).map(c => ({id:c.id, name:c.name}))
+    }));
+  } catch (e) {}
+}
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORE)); } catch (e) { return null; }
+}
+
+function getContact(id, name) {
+  let c = contacts.get(id);
+  if (!c) {
+    c = {id, name:cleanName(name), avatar:'🤖', msgs:[], queue:[], unread:0, conn:null};
+    contacts.set(id, c);
+    sys(c, '♦ Este contacto es una PERSONA REAL, no un bot. Solo se ve como bot dentro de la lista.');
+  } else if (name) c.name = cleanName(name);
+  return c;
+}
+const online = c => c.bot || !!(c.conn && c.conn.open);
+
+function addMsg(c, m) {
+  m.time = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  c.msgs.push(m);
+  if (active !== c.id && !m.own && !m.sys) c.unread++;
+  render();
+}
+function sys(c, text) { c.msgs.push({sys:true, text, time:''}); }
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function render() {
+  if (!contacts) return;
+  $('contacts').replaceChildren(...[...contacts.values()].map(c => {
+    const b = el('button','contact');
+    const info = el('div','info');
+    const last = c.msgs[c.msgs.length-1];
+    info.append(el('span','', c.name + (c.bot ? '' : ' ♦')), el('small','', last ? last.text : (online(c) ? 'En línea' : 'Desconectado')));
+    b.append(el('span','avatar',c.avatar), info);
+    if (c.unread) b.append(el('span','badge',c.unread));
+    b.onclick = () => { active = c.id; c.unread = 0; render(); $('text').focus(); };
+    return b;
+  }));
+  const c = contacts.get(active);
+  $('list').classList.toggle('hidden', !!c);
+  $('chat').classList.toggle('hidden', !c);
+  if (!c) return;
+  $('chatAvatar').textContent = c.avatar;
+  $('chatName').textContent = c.name + (c.bot ? '' : ' ♦');
+  $('chatState').textContent = online(c) ? 'En línea' : 'Desconectado: tus mensajes quedan en espera';
+  $('msgs').replaceChildren(...c.msgs.map(m => {
+    const d = el('div', 'msg' + (m.own ? ' own' : '') + (m.sys ? ' sys' : ''), m.text);
+    if (!m.sys) d.append(el('time','', m.time + (m.own && !c.bot ? (m.sent ? ' ✓✓' : ' 🕓') : '')));
+    return d;
+  }));
+  $('msgs').scrollTop = $('msgs').scrollHeight;
+}
+
+/* ===== Conexión entre personas ===== */
+function flush(c) {
+  if (!c.conn || !c.conn.open) return;
+  c.queue.forEach(m => c.conn.send({type:'msg', id:m.id, text:m.text}));
+}
+
+function wire(conn) {
+  const id = conn.peer.slice(PREFIX.length);
+  if (!conn.peer.startsWith(PREFIX) || !isCode(id)) return conn.close();
+  const session = contacts;
+  const hello = () => conn.send({type:'hello', name:me.name});
+  conn.on('open', () => { if (session === contacts) hello(); });
+  conn.on('data', d => {
+    if (session !== contacts || !d || typeof d !== 'object') return;
+    if (d.type === 'hello') {
+      const c = getContact(id, d.name);
+      c.conn = conn; save(); flush(c); render();
+      return;
     }
-  }
-  function setGameStatus(text, cls) {
-    gameStatus.textContent = text;
-    gameStatus.className = 'game-status' + (cls ? ' ' + cls : '');
-  }
-  function startGame() {
-    currentCard = randomCard();
-    score = 0;
-    scoreEl.textContent = '0';
-    renderCard(currentCard, true);
-    setGameStatus('Guess the next card...', '');
-    higherBtn.disabled = false;
-    lowerBtn.disabled  = false;
-  }
-  function guess(direction) {
-    if (gameLocked || !currentCard) return;
-    gameLocked = true;
-    higherBtn.disabled = true;
-    lowerBtn.disabled  = true;
-
-    const next = randomCard();
-    renderCard(next, true);
-
-    const isTie   = next.num === currentCard.num;
-    const correct = (direction === 'higher' && next.num > currentCard.num) ||
-                    (direction === 'lower'  && next.num < currentCard.num);
-
-    if (isTie) {
-      setGameStatus('Tie! No points', 'tie');
-    } else if (correct) {
-      score += 1;
-      scoreEl.textContent = score;
-      setGameStatus('✓ Correct! +1 point', 'win');
-    } else {
-      score = Math.max(0, score - 1);
-      scoreEl.textContent = score;
-      setGameStatus('✗ Wrong! -1 point', 'lose');
+    const c = contacts.get(id);
+    if (!c) return;
+    if (d.type === 'msg') {
+      const key = String(d.id);
+      if (!c.msgs.some(m => m.remoteId === key))
+        addMsg(c, {remoteId:key, text:String(d.text).slice(0,1000)});
+      conn.send({type:'ack', id:d.id});
+    } else if (d.type === 'ack') {
+      const m = c.queue.find(m => m.id === d.id);
+      if (m) { m.sent = true; c.queue = c.queue.filter(x => x !== m); render(); }
+    } else if (d.type === 'bye') {
+      c.msgs = []; c.unread = 0;
+      sys(c, 'Tu contacto salió. La conversación se borró.');
+      render();
     }
-    currentCard = next;
+  });
+  conn.on('close', () => { if (session === contacts) render(); });
+  conn.on('error', e => console.error(e));
+}
 
+function connect(id) {
+  if (!peer || !peer.open) return;
+  const c = contacts.get(id);
+  if (c && online(c)) return;
+  if (c && c.conn && Date.now() - c.tried < 15000) return;
+  const conn = peer.connect(PREFIX + id, {reliable:true});
+  if (c) { c.conn = conn; c.tried = Date.now(); }
+  wire(conn);
+}
+const reconnect = () => {
+  if (peer && peer.disconnected && !peer.destroyed) peer.reconnect();
+  contacts.forEach(c => { if (!c.bot) connect(c.id); });
+  render();
+};
+
+function startPeer() {
+  if (typeof Peer === 'undefined') { $('net').textContent = 'Sin internet: solo funcionan los bots.'; return; }
+  peer = new Peer(PREFIX + me.code, {config:{iceServers:ice}});
+  peer.on('open', () => { $('myCode').textContent = me.code; $('net').textContent = 'Listo para conectar'; reconnect(); });
+  peer.on('connection', wire);
+  peer.on('error', e => {
+    $('net').textContent = e.type === 'peer-unavailable' ? 'Ese contacto no está en línea o el código es incorrecto.'
+      : e.type === 'unavailable-id' ? 'Tu código ya está abierto en otra pestaña.'
+      : 'Error de conexión: ' + e.type;
+  });
+}
+
+/* ===== Entrar y salir ===== */
+const saved = load();
+if (saved) { $('name').value = saved.name || ''; $('remember').checked = true; }
+
+$('enter').onclick = () => {
+  const name = $('name').value.trim();
+  if (!name) return alert('Escribe tu apodo');
+  remember = $('remember').checked;
+  const old = remember ? load() : null;
+  if (!remember) try { localStorage.removeItem(STORE); } catch (e) {}
+  me = {name, code: old && isCode(old.code) ? old.code : newCode()};
+  contacts = new Map(BOTS.map(b => [b.id, {...b, bot:true, msgs:[], unread:0}]));
+  ((old && old.contacts) || []).forEach(c => { if (isCode(c.id)) getContact(c.id, c.name); });
+  active = null; chips = 100; newTable();
+  $('setup').classList.add('hidden'); $('app').classList.remove('hidden');
+  save(); render(); startPeer();
+  timer = setInterval(reconnect, 8000);
+};
+
+function leave() {
+  if (!contacts) return;
+  contacts.forEach(c => { if (!c.bot && online(c)) c.conn.send({type:'bye'}); });
+}
+$('exit').onclick = () => {
+  if (!confirm('¿Salir? Se borrarán todos los mensajes.')) return;
+  leave(); clearInterval(timer);
+  setTimeout(() => location.reload(), 300);
+};
+window.addEventListener('pagehide', () => { leave(); if (peer) peer.destroy(); });
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+
+$('add').onclick = () => {
+  const id = $('code').value.trim().toLowerCase();
+  if (!isCode(id) || id === me.code) return alert('Escribe el código de 8 caracteres de otra persona');
+  $('code').value = ''; $('net').textContent = 'Buscando contacto…';
+  connect(id);
+};
+$('copy').onclick = () => navigator.clipboard.writeText(me.code).catch(() => alert(me.code));
+$('back').onclick = () => { active = null; render(); };
+$('toggle').onclick = () => document.querySelector('main').classList.toggle('chatting');
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const c = contacts.get(active), text = $('text').value.trim();
+  if (!c || !text) return;
+  $('text').value = '';
+  const m = {own:true, text, id:newCode()};
+  addMsg(c, m);
+  if (c.bot) {
+    const session = contacts;
     setTimeout(() => {
-      gameLocked = false;
-      higherBtn.disabled = false;
-      lowerBtn.disabled  = false;
-      setGameStatus('Guess the next card...', '');
-    }, 1500);
+      if (session === contacts) addMsg(c, {text:c.replies[Math.floor(Math.random()*c.replies.length)]});
+    }, 900);
+  } else { c.queue.push(m); flush(c); }
+};
+
+/* ===== Póker de 5 cartas ===== */
+const NAMES = ['Carta alta','Pareja','Doble pareja','Trío','Escalera','Color','Full','Póker','Escalera de color'];
+let deck, mine, dealer, chips, phase, selected;
+
+function evaluate(hand) {
+  const count = {};
+  hand.forEach(c => count[c.v] = (count[c.v] || 0) + 1);
+  const groups = Object.entries(count).map(([v,n]) => [n, +v]).sort((a,b) => b[0]-a[0] || b[1]-a[1]);
+  let order = groups.map(g => g[1]);
+  const flush = hand.every(c => c.s === hand[0].s);
+  const wheel = order.join() === '14,5,4,3,2';
+  const straight = groups.length === 5 && (order[0] - order[4] === 4 || wheel);
+  if (wheel) order = [5,4,3,2,1];
+  const [a,b] = [groups[0][0], groups[1] ? groups[1][0] : 0];
+  const rank = straight && flush ? 8 : a === 4 ? 7 : a === 3 && b === 2 ? 6 : flush ? 5 : straight ? 4
+    : a === 3 ? 3 : a === 2 && b === 2 ? 2 : a === 2 ? 1 : 0;
+  return [rank, ...order];
+}
+function compare(x, y) {
+  const a = evaluate(x), b = evaluate(y);
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i];
+  return 0;
+}
+function shuffled() {
+  const d = [];
+  for (const s of '♠♥♦♣') for (let v = 2; v <= 14; v++) d.push({s, v});
+  for (let i = d.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [d[i], d[j]] = [d[j], d[i]];
   }
-  higherBtn.addEventListener('click', () => guess('higher'));
-  lowerBtn.addEventListener('click',  () => guess('lower'));
-
-  // ===== CHAT STATE =====
-  let messages = [];
-  let peer = null, conn = null, connected = false, connectTimeout = null;
-  const ICE_CONFIG = {
-    iceServers: [
-      { urls: "stun:stun.relay.metered.ca:80" },
-      { urls: "turn:global.relay.metered.ca:80", username: "9247f77d1b19d93b26f7a189", credential: "MOPPXlREFlarkW/3" },
-      { urls: "turn:global.relay.metered.ca:80?transport=tcp", username: "9247f77d1b19d93b26f7a189", credential: "MOPPXlREFlarkW/3" },
-      { urls: "turn:global.relay.metered.ca:443", username: "9247f77d1b19d93b26f7a189", credential: "MOPPXlREFlarkW/3" },
-      { urls: "turns:global.relay.metered.ca:443?transport=tcp", username: "9247f77d1b19d93b26f7a189", credential: "MOPPXlREFlarkW/3" }
-    ]
-  };
-
-  function addMessage(msg) { messages.push(msg); renderMessages(); }
-  function renderMessages() {
-    messagesEl.innerHTML = '';
-    messages.forEach(m => {
-      const wrap = document.createElement('div');
-      wrap.className = 'chat-msg ' + (m.own ? 'own' : 'dealer');
-      if (!m.own) {
-        const name = document.createElement('div');
-        name.className = 'dealer-name';
-        name.textContent = 'Dealer';
-        wrap.appendChild(name);
-      }
-      const bubble = document.createElement('div');
-      bubble.className = 'bubble';
-      bubble.textContent = m.text;
-      wrap.appendChild(bubble);
-      messagesEl.appendChild(wrap);
-    });
-    messagesEl.scrollTop = messagesEl.scrollHeight;
+  return d;
+}
+function cardEl(c, hidden, i) {
+  const b = el('button', 'card' + (hidden ? ' back' : '') + (!hidden && '♥♦'.includes(c.s) ? ' red' : ''));
+  if (!hidden) b.append(el('span','', {11:'J',12:'Q',13:'K',14:'A'}[c.v] || c.v), el('span','', c.s));
+  if (i === undefined || phase !== 'draw') b.disabled = true;
+  else {
+    if (selected.has(i)) b.classList.add('sel');
+    b.onclick = () => { selected.has(i) ? selected.delete(i) : selected.add(i); drawTable(); };
   }
-  function showChatConnected() {
-    chatWaiting.classList.add('hidden');
-    messageForm.classList.remove('hidden');
-    messagesEl.classList.remove('hidden');
-    dealerStatus.textContent = 'Online';
-    dealerStatus.classList.add('online');
-    messageInput.disabled = false;
-    sendBtn.disabled = false;
-    messageInput.focus();
+  return b;
+}
+function drawTable() {
+  $('chips').textContent = chips;
+  $('myHand').replaceChildren(...mine.map((c,i) => cardEl(c, false, i)));
+  $('dealerHand').replaceChildren(...[0,1,2,3,4].map(i => cardEl(dealer[i], phase !== 'end' || !dealer[i])));
+  $('play').textContent = phase === 'draw' ? (selected.size ? 'Cambiar ' + selected.size : 'Plantarse')
+    : chips < 10 ? 'Recargar fichas' : 'Repartir';
+}
+function newTable() {
+  mine = []; dealer = []; selected = new Set(); phase = 'start';
+  $('status').textContent = 'Pulsa Repartir';
+  drawTable();
+}
+$('play').onclick = () => {
+  if (phase !== 'draw') {
+    if (chips < 10) { chips = 100; return drawTable(); }
+    chips -= 10; deck = shuffled(); selected = new Set(); phase = 'draw';
+    mine = deck.splice(0,5); dealer = deck.splice(0,5);
+    $('status').textContent = 'Tienes: ' + NAMES[evaluate(mine)[0]];
+  } else {
+    selected.forEach(i => mine[i] = deck.pop());
+    // El crupier conserva escaleras o mejor, y sus cartas repetidas
+    if (evaluate(dealer)[0] < 4)
+      dealer = dealer.map(c => dealer.filter(x => x.v === c.v).length > 1 || c.v === 14 ? c : deck.pop());
+    phase = 'end';
+    const r = compare(mine, dealer);
+    chips += r > 0 ? 20 : r === 0 ? 10 : 0;
+    $('status').textContent = (r > 0 ? '¡Ganaste! ' : r < 0 ? 'Gana el crupier. ' : 'Empate. ')
+      + NAMES[evaluate(mine)[0]] + ' vs ' + NAMES[evaluate(dealer)[0]];
   }
-  function showChatWaiting(code) {
-    chatWaiting.classList.remove('hidden');
-    messageForm.classList.add('hidden');
-    messagesEl.classList.add('hidden');
-    dealerStatus.textContent = 'Waiting';
-    dealerStatus.classList.remove('online');
-    gameCodeEl.textContent = code.toUpperCase();
-  }
-
-  // ===== PEER CONNECTION =====
-  function setupConnection() {
-    const onOpen = () => {
-      if (connected) return;
-      connected = true;
-      if (connectTimeout) { clearTimeout(connectTimeout); connectTimeout = null; }
-      showChatConnected();
-      addMessage({ own: false, text: "Welcome to the high-stakes table. I'm your dealer. Good luck and enjoy the game. 🎴" });
-    };
-    if (conn.open) onOpen();
-    else conn.on('open', onOpen);
-
-    conn.on('data', (data) => {
-      if (!data || typeof data !== 'object') return;
-      if (data.type === 'message') {
-        addMessage({ own: false, text: String(data.text || '').slice(0, 2000) });
-      }
-    });
-    conn.on('close', () => {
-      connected = false;
-      dealerStatus.textContent = 'Offline';
-      dealerStatus.classList.remove('online');
-      messageInput.disabled = true;
-      sendBtn.disabled = true;
-      addMessage({ own: false, text: 'The dealer has left the table.' });
-    });
-    conn.on('error', (err) => console.error('Connection error:', err));
-  }
-
-  function cleanup() {
-    if (connectTimeout) { clearTimeout(connectTimeout); connectTimeout = null; }
-    if (conn) { try { conn.close(); } catch (e) {} conn = null; }
-    if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
-    connected = false;
-    messages = [];
-    messagesEl.innerHTML = '';
-    messageInput.value = '';
-    messageInput.disabled = false;
-    sendBtn.disabled = false;
-  }
-  function reset() {
-    cleanup();
-    gameScreen.classList.add('hidden');
-    setupScreen.classList.remove('hidden');
-    createBtn.disabled = false; createBtn.textContent = 'Create New Table';
-    joinBtn.disabled = false;   joinBtn.textContent = 'Join Table';
-    codeInput.value = '';
-    nameInput.focus();
-  }
-
-  // ===== CREATE =====
-  createBtn.addEventListener('click', () => {
-    const myName = nameInput.value.trim();
-    if (!myName) return alert('Enter your name first');
-    const code = Math.random().toString(36).slice(2, 8);
-
-    createBtn.disabled = true; createBtn.textContent = 'Loading...';
-    setupScreen.classList.add('hidden');
-    gameScreen.classList.remove('hidden');
-    startGame();
-    showChatWaiting(code);
-
-    peer = new Peer('cmp-' + code, { debug: 1, config: ICE_CONFIG });
-    peer.on('open', () => { dealerStatus.textContent = 'Ready'; });
-    peer.on('connection', (incoming) => {
-      if (conn && conn.open) { incoming.close(); return; }
-      conn = incoming;
-      setupConnection();
-    });
-    peer.on('error', (err) => {
-      console.error('Peer error:', err);
-      if (err.type === 'unavailable-id') alert('Table code conflict. Try again.');
-      reset();
-    });
-  });
-
-  // ===== JOIN =====
-  joinBtn.addEventListener('click', () => {
-    const myName = nameInput.value.trim();
-    const code = codeInput.value.trim().toLowerCase();
-    if (!myName) return alert('Enter your name first');
-    if (code.length !== 6) return alert('Code must be 6 characters');
-
-    joinBtn.disabled = true; joinBtn.textContent = 'Connecting...';
-    setupScreen.classList.add('hidden');
-    gameScreen.classList.remove('hidden');
-    startGame();
-    showChatWaiting(code);
-
-    peer = new Peer({ debug: 1, config: ICE_CONFIG });
-    peer.on('open', () => {
-      conn = peer.connect('cmp-' + code, { reliable: true });
-      setupConnection();
-      connectTimeout = setTimeout(() => {
-        if (!connected) {
-          alert('Could not connect. Check the code and try again.');
-          reset();
-        }
-      }, 15000);
-    });
-    peer.on('error', (err) => {
-      console.error('Peer error:', err);
-      if (err.type === 'peer-unavailable') alert('Table not found. Check the code.');
-      else alert('Connection error: ' + err.type);
-      reset();
-    });
-  });
-
-  // ===== SEND MESSAGE =====
-  messageForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const text = messageInput.value.trim();
-    if (!text || !conn || !conn.open) return;
-    try {
-      conn.send({ type: 'message', text: text });
-      addMessage({ own: true, text: text });
-      messageInput.value = '';
-      messageInput.focus();
-    } catch (err) {
-      alert('Could not send: ' + err.message);
-    }
-  });
-
-  // ===== COPY / EXIT =====
-  copyBtn.addEventListener('click', async () => {
-    const code = gameCodeEl.textContent;
-    if (code === '------') return;
-    try {
-      await navigator.clipboard.writeText(code);
-      copyBtn.textContent = 'Copied!';
-      setTimeout(() => { copyBtn.textContent = 'Copy Code'; }, 2000);
-    } catch (e) { alert('Copy this code: ' + code); }
-  });
-  exitBtn.addEventListener('click', () => {
-    if (confirm('Exit the table? Your score and chat will be lost.')) reset();
-  });
-
-  // ===== KEYBOARD =====
-  nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') createBtn.click(); });
-  codeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') joinBtn.click(); });
-
-  // ===== UNLOAD =====
-  window.addEventListener('beforeunload', () => {
-    try { if (conn) conn.close(); } catch (e) {}
-    try { if (peer) peer.destroy(); } catch (e) {}
-  });
-
-  nameInput.focus();
-})();
+  drawTable();
+};
 </script>
 </body>
 </html>
