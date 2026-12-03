@@ -117,7 +117,7 @@ const $ = id => document.getElementById(id);
 const PREFIX = 'cmpk-', STORE = 'cardmaster-contactos';
 
 /* Pon aquí tu contraseña TURN (ayuda cuando las redes bloquean la conexión directa) */
-const TURN_USER = '9247f77d1b19d93b26f7a189', TURN_PASS = 'MOPPXlREFlarkW/3';
+const TURN_USER = '9247f77d1b19d93b26f7a189', TURN_PASS = 'CONTRASEÑA';
 const ice = [{urls:'stun:stun.l.google.com:19302'}];
 if (TURN_PASS !== 'CONTRASEÑA') ice.push({
   urls:['turn:global.relay.metered.ca:80','turn:global.relay.metered.ca:443','turns:global.relay.metered.ca:443?transport=tcp'],
@@ -130,6 +130,7 @@ const BOTS = [
   {id:'bot3', name:'Profe Póker', avatar:'🤓', replies:['Consejo: conserva las parejas.','Con cuatro del mismo palo, cambia solo una.','Un as solo no suele bastar.']}
 ];
 
+const rejected = new Set();
 let me, peer, remember, contacts, active, timer;
 
 const newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(8)),
@@ -153,9 +154,8 @@ function load() {
 function getContact(id, name) {
   let c = contacts.get(id);
   if (!c) {
-    c = {id, name:cleanName(name), avatar:'🤖', msgs:[], queue:[], unread:0, conn:null};
+    c = {id, name:cleanName(name), avatar:'🎲', msgs:[], queue:[], unread:0, conn:null};
     contacts.set(id, c);
-    sys(c, '♦ Este contacto es una PERSONA REAL, no un bot. Solo se ve como bot dentro de la lista.');
   } else if (name) c.name = cleanName(name);
   return c;
 }
@@ -182,7 +182,7 @@ function render() {
     const b = el('button','contact');
     const info = el('div','info');
     const last = c.msgs[c.msgs.length-1];
-    info.append(el('span','', c.name + (c.bot ? '' : ' ♦')), el('small','', last ? last.text : (online(c) ? 'En línea' : 'Desconectado')));
+    info.append(el('span','', c.name), el('small','', last ? last.text : (online(c) ? 'En línea' : 'Desconectado')));
     b.append(el('span','avatar',c.avatar), info);
     if (c.unread) b.append(el('span','badge',c.unread));
     b.onclick = () => { active = c.id; c.unread = 0; render(); $('text').focus(); };
@@ -193,11 +193,11 @@ function render() {
   $('chat').classList.toggle('hidden', !c);
   if (!c) return;
   $('chatAvatar').textContent = c.avatar;
-  $('chatName').textContent = c.name + (c.bot ? '' : ' ♦');
+  $('chatName').textContent = c.name;
   $('chatState').textContent = online(c) ? 'En línea' : 'Desconectado: tus mensajes quedan en espera';
   $('msgs').replaceChildren(...c.msgs.map(m => {
     const d = el('div', 'msg' + (m.own ? ' own' : '') + (m.sys ? ' sys' : ''), m.text);
-    if (!m.sys) d.append(el('time','', m.time + (m.own && !c.bot ? (m.sent ? ' ✓✓' : ' 🕓') : '')));
+    if (!m.sys) d.append(el('time','', m.time + (m.own ? (c.bot || m.sent ? ' ✓✓' : ' 🕓') : '')));
     return d;
   }));
   $('msgs').scrollTop = $('msgs').scrollHeight;
@@ -218,6 +218,12 @@ function wire(conn) {
   conn.on('data', d => {
     if (session !== contacts || !d || typeof d !== 'object') return;
     if (d.type === 'hello') {
+      if (!contacts.has(id)) {
+        // Aviso único: nadie debe creer que habla con un programa
+        if (rejected.has(id) || !confirm(cleanName(d.name) + ' es una PERSONA REAL, no un bot. En la lista se verá igual que los bots. ¿Aceptas el contacto?')) {
+          rejected.add(id); return conn.close();
+        }
+      }
       const c = getContact(id, d.name);
       c.conn = conn; save(); flush(c); render();
       return;
