@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Card Master Pro</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #0a0e1a; color: #e2e8f0;
+    height: 100vh; overflow: hidden;
+  }
+  .hidden { display: none !important; }
+  .screen { height: 100vh; }
+
+  /* ===== SETUP ===== */
+  #setup-screen {
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, #1a2340 0%, #0a0e1a 100%);
+  }
+  .setup-card {
+    background: #1a1f33; padding: 2.5rem 2rem; border-radius: 20px;
+    max-width: 400px; width: 90%;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08);
+    border: 1px solid #2a3352;
+  }
+  .setup-card h1 {
+    text-align: center; font-size: 1.8rem; margin-bottom: .5rem;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle { text-align: center; color: #64748b; margin-bottom: 2rem; font-size: .85rem; }
+  .setup-card label { display: block; margin-bottom: .4rem; font-size: .85rem; color: #94a3b8; font-weight: 500; }
+  .setup-card input {
+    width: 100%; padding: .75rem 1rem; background: #0f1420;
+    border: 1px solid #2a3352; border-radius: 10px; color: #e2e8f0;
+    font-size: 1rem; outline: none; margin-bottom: 1rem; transition: border-color .2s;
+  }
+  .setup-card input:focus { border-color: #fbbf24; }
+  .btn {
+    padding: .75rem 1.5rem; border: none; border-radius: 10px; cursor: pointer;
+    font-size: 1rem; font-weight: 600; width: 100%; transition: all .2s;
+  }
+  .btn-primary { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #0a0e1a; }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(251,191,36,.3); }
+  .btn-secondary { background: transparent; border: 1px solid #2a3352; color: #cbd5e1; }
+  .btn-secondary:hover { background: #1a1f33; border-color: #475569; }
+  .divider {
+    text-align: center; color: #475569; margin: 1.25rem 0; font-size: .8rem; position: relative;
+  }
+  .divider::before, .divider::after {
+    content: ''; position: absolute; top: 50%; width: 30%; height: 1px; background: #2a3352;
+  }
+  .divider::before { left: 0; } .divider::after { right: 0; }
+
+  /* ===== GAME ===== */
+  #game-screen { display: flex; height: 100vh; }
+  .game-area {
+    flex: 1; display: flex; flex-direction: column;
+    background: radial-gradient(ellipse at center, #1a3d2a 0%, #0a1a10 100%);
+    position: relative;
+  }
+  .game-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: .75rem 1.25rem; background: rgba(0,0,0,.3); backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255,255,255,.05); z-index: 10;
+  }
+  .game-title { font-weight: 700; color: #fbbf24; font-size: .95rem; letter-spacing: .5px; }
+  .score-display { font-size: .9rem; color: #cbd5e1; font-weight: 600; }
+  .score-value { color: #fbbf24; font-size: 1.1rem; margin-left: .25rem; }
+  .exit-btn {
+    background: transparent; border: 1px solid rgba(255,255,255,.15);
+    color: #cbd5e1; padding: .35rem .75rem; border-radius: 6px;
+    cursor: pointer; font-size: .8rem; transition: all .2s;
+  }
+  .exit-btn:hover { background: rgba(255,255,255,.1); }
+  .table {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 2rem; padding: 2rem; position: relative;
+  }
+  .card-container { perspective: 1000px; }
+  .playing-card {
+    width: 140px; height: 200px;
+    background: linear-gradient(135deg, #fff, #f0f0f0);
+    border-radius: 12px;
+    box-shadow: 0 20px 40px rgba(0,0,0,.5), 0 0 0 1px rgba(0,0,0,.1);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #1a1a1a; transition: transform .3s;
+  }
+  .playing-card.red { color: #dc2626; }
+  .playing-card .value { font-size: 3.5rem; font-weight: 800; line-height: 1; }
+  .playing-card .suit { font-size: 3rem; line-height: 1; margin-top: .25rem; }
+  .playing-card.dealing { animation: dealCard .5s ease-out; }
+  @keyframes dealCard {
+    0% { transform: translateY(-80px) rotateY(180deg) scale(.8); opacity: 0; }
+    100% { transform: translateY(0) rotateY(0) scale(1); opacity: 1; }
+  }
+  .controls { display: flex; gap: 1rem; }
+  .guess-btn {
+    padding: .9rem 2rem; border: none; border-radius: 12px;
+    font-size: 1rem; font-weight: 700; cursor: pointer; transition: all .2s;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .guess-btn.higher { background: linear-gradient(135deg,#10b981,#059669); color: #fff; box-shadow: 0 4px 12px rgba(16,185,129,.3); }
+  .guess-btn.lower { background: linear-gradient(135deg,#ef4444,#dc2626); color: #fff; box-shadow: 0 4px 12px rgba(239,68,68,.3); }
+  .guess-btn:hover:not(:disabled) { transform: translateY(-2px); }
+  .guess-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .guess-btn:active:not(:disabled) { transform: translateY(0); }
+  .game-status {
+    color: #94a3b8; font-size: .9rem; min-height: 1.5rem;
+    text-align: center; font-weight: 500;
+  }
+  .game-status.win { color: #10b981; font-weight: 700; }
+  .game-status.lose { color: #ef4444; font-weight: 700; }
+  .game-status.tie { color: #fbbf24; font-weight: 700; }
+
+  /* ===== CHAT ===== */
+  .chat-panel {
+    width: 340px; background: #0f1420; border-left: 1px solid #1a1f33;
+    display: flex; flex-direction: column;
+  }
+  .chat-header {
+    padding: 1rem 1.25rem; background: #1a1f33; border-bottom: 1px solid #2a3352;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .chat-title { font-weight: 600; font-size: .9rem; color: #e2e8f0; }
+  .dealer-status {
+    font-size: .75rem; color: #64748b; padding: .2rem .5rem;
+    border-radius: 4px; background: #0f1420;
+  }
+  .dealer-status.online { color: #10b981; background: rgba(16,185,129,.1); }
+  .chat-messages {
+    flex: 1; overflow-y: auto; padding: 1rem;
+    display: flex; flex-direction: column; gap: .75rem;
+  }
+  .chat-msg { display: flex; flex-direction: column; max-width: 85%; }
+  .chat-msg.own { align-self: flex-end; align-items: flex-end; }
+  .chat-msg.dealer { align-self: flex-start; align-items: flex-start; }
+  .dealer-name { font-size: .7rem; color: #fbbf24; margin-bottom: .25rem; font-weight: 600; }
+  .chat-msg .bubble {
+    padding: .6rem .85rem; border-radius: 12px; font-size: .9rem;
+    line-height: 1.4; word-wrap: break-word; animation: msgIn .2s ease-out;
+  }
+  .chat-msg.own .bubble { background: #2a3352; color: #e2e8f0; border-bottom-right-radius: 4px; }
+  .chat-msg.dealer .bubble {
+    background: #1a1f33; color: #e2e8f0; border: 1px solid #2a3352; border-bottom-left-radius: 4px;
+  }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .chat-waiting {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 2rem; text-align: center; gap: 1rem;
+  }
+  .chat-waiting p { color: #94a3b8; font-size: .85rem; }
+  .chat-waiting .hint { color: #64748b; font-size: .75rem; font-style: italic; }
+  .game-code-box {
+    background: #1a1f33; border: 2px dashed #fbbf24; padding: 1rem;
+    border-radius: 10px; font-size: 1.6rem; font-weight: 700;
+    letter-spacing: .25rem; color: #fbbf24;
+    font-family: 'Courier New', monospace; user-select: all; width: 100%;
+  }
+  .copy-btn {
+    background: #2a3352; border: none; color: #cbd5e1; padding: .5rem 1rem;
+    border-radius: 6px; cursor: pointer; font-size: .8rem; font-weight: 600;
+  }
+  .copy-btn:hover { background: #3a4562; }
+  .chat-form {
+    display: flex; gap: .5rem; padding: 1rem; background: #1a1f33;
+    border-top: 1px solid #2a3352;
+  }
+  .chat-form input {
+    flex: 1; padding: .7rem 1rem; background: #0f1420;
+    border: 1px solid #2a3352; border-radius: 24px; color: #e2e8f0;
+    font-size: .9rem; outline: none;
+  }
+  .chat-form input:focus { border-color: #fbbf24; }
+  .chat-form input:disabled { opacity: .5; }
+  .chat-form button {
+    width: 42px; height: 42px; border-radius: 50%; border: none;
+    background: #fbbf24; color: #0a0e1a; font-size: 1rem;
+    font-weight: 700; cursor: pointer; transition: transform .1s;
+  }
+  .chat-form button:active { transform: scale(.95); }
+  .chat-form button:disabled { opacity: .5; cursor: not-allowed; }
+
+  @media (max-width: 768px) {
+    #game-screen { flex-direction: column; }
+    .chat-panel { width: 100%; height: 45vh; border-left: none; border-top: 1px solid #1a1f33; }
+    .game-area { height: 55vh; }
+    .playing-card { width: 100px; height: 145px; }
+    .playing-card .value { font-size: 2.5rem; }
+    .playing-card .suit { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="setup-screen" class="screen">
+  <div class="setup-card">
+    <h1>🎴 Card Master Pro</h1>
+    <p class="subtitle">The classic higher/lower card game with AI dealer</p>
+    <label for="name-input">Player name</label>
+    <input id="name-input" type="text" placeholder="Enter your name" maxlength="20" />
+    <button id="create-btn" class="btn btn-primary">New Game</button>
+    <div class="divider">or join a game</div>
+    <label for="code-input">Game ID</label>
+    <input id="code-input" type="text" placeholder="Enter 6-character code" maxlength="6" style="text-transform:uppercase" />
+    <button id="join-btn" class="btn btn-secondary">Join Game</button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="game-screen" class="screen hidden">
+  <div class="game-area">
+    <header class="game-header">
+      <span class="game-title">🎴 CARD MASTER PRO</span>
+      <span class="score-display">Score: <span class="score-value" id="score">0</span></span>
+      <button class="exit-btn" id="exit-btn">Exit</button>
+    </header>
+    <main class="table">
+      <div class="card-container">
+        <div class="playing-card" id="playing-card">
+          <div class="value">?</div>
+          <div class="suit">?</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="guess-btn higher" id="higher-btn">▲ Higher</button>
+        <button class="guess-btn lower" id="lower-btn">▼ Lower</button>
+      </div>
+      <div class="game-status" id="game-status">Press "New Game" to start</div>
+    </main>
+  </div>
+
+  <aside class="chat-panel">
+    <div class="chat-header">
+      <span class="chat-title">🤖 Dealer AI</span>
+      <span class="dealer-status" id="dealer-status">Connecting...</span>
+    </div>
+    <div class="chat-messages hidden" id="messages"></div>
+    <div class="chat-waiting" id="chat-waiting">
+      <p>Share this Game ID with the other player:</p>
+      <div class="game-code-box" id="game-code">------</div>
+      <button class="copy-btn" id="copy-btn">Copy ID</button>
+      <p class="hint">Waiting for opponent to join...</p>
+    </div>
+    <form class="chat-form hidden" id="message-form">
+      <input id="message-input" type="text" placeholder="Message the dealer..." autocomplete="off" required />
+      <button type="submit">➤</button>
+    </form>
+  </aside>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // ===== DOM =====
+  const setupScreen = document.getElementById('setup-screen');
+  const gameScreen  = document.getElementById('game-screen');
+  const nameInput   = document.getElementById('name-input');
+  const codeInput   = document.getElementById('code-input');
+  const createBtn   = document.getElementById('create-btn');
+  const joinBtn     = document.getElementById('join-btn');
+  const exitBtn     = document.getElementById('exit-btn');
+  const scoreEl     = document.getElementById('score');
+  const playingCard = document.getElementById('playing-card');
+  const higherBtn   = document.getElementById('higher-btn');
+  const lowerBtn    = document.getElementById('lower-btn');
+  const gameStatus  = document.getElementById('game-status');
+  const dealerStatus= document.getElementById('dealer-status');
+  const messagesEl  = document.getElementById('messages');
+  const chatWaiting = document.getElementById('chat-waiting');
+  const gameCodeEl  = document.getElementById('game-code');
+  const copyBtn     = document.getElementById('copy-btn');
+  const messageForm = document.getElementById('message-form');
+  const messageInput= document.getElementById('message-input');
+  const sendBtn     = messageForm.querySelector('button[type=submit]');
+
+  // ===== CARD GAME =====
+  const SUITS  = ['♠','♥','♦','♣'];
+  const VALUES = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+  let currentCard = null, score = 0, gameLocked = false;
+
+  function randomCard() {
+    const s = SUITS[Math.floor(Math.random()*4)];
+    const v = VALUES[Math.floor(Math.random()*13)];
+    return { suit: s, value: v, num: VALUES.indexOf(v) + 2 };
+  }
+  function renderCard(card, animate) {
+    playingCard.querySelector('.value').textContent = card.value;
+    playingCard.querySelector('.suit').textContent  = card.suit;
+    playingCard.classList.toggle('red', card.suit === '♥' || card.suit === '♦');
+    if (animate) {
+      playingCard.classList.remove('dealing');
+      void playingCard.offsetWidth;
+      playingCard.classList.add('dealing');
+    }
+  }
+  function setGameStatus(text, cls) {
+    gameStatus.textContent = text;
+    gameStatus.className = 'game-status' + (cls ? ' ' + cls : '');
+  }
+  function startGame() {
+    currentCard = randomCard();
+    score = 0;
+    scoreEl.textContent = '0';
+    renderCard(currentCard, true);
+    setGameStatus('Guess if the next card is higher or lower', '');
+    higherBtn.disabled = false;
+    lowerBtn.disabled  = false;
+  }
+  function guess(direction) {
+    if (gameLocked || !currentCard) return;
+    gameLocked = true;
+    higherBtn.disabled = true;
+    lowerBtn.disabled  = true;
+
+    const next = randomCard();
+    renderCard(next, true);
+
+    const isTie   = next.num === currentCard.num;
+    const correct = (direction === 'higher' && next.num > currentCard.num) ||
+                    (direction === 'lower'  && next.num < currentCard.num);
+
+    if (isTie) {
+      setGameStatus('Tie! No points', 'tie');
+    } else if (correct) {
+      score += 1;
+      scoreEl.textContent = score;
+      setGameStatus('✓ Correct! +1 point', 'win');
+    } else {
+      score = Math.max(0, score - 1);
+      scoreEl.textContent = score;
+      setGameStatus('✗ Wrong! -1 point', 'lose');
+    }
+    currentCard = next;
+
+    setTimeout(() => {
+      gameLocked = false;
+      higherBtn.disabled = false;
+      lowerBtn.disabled  = false;
+      setGameStatus('Guess the next card...', '');
+    }, 1300);
+  }
+  higherBtn.addEventListener('click', () => guess('higher'));
+  lowerBtn.addEventListener('click',  () => guess('lower'));
+
+  // ===== CHAT STATE =====
+  let messages = [];        // { own: bool, text }
+  let peer = null, conn = null, connected = false, connectTimeout = null;
+  const ICE_CONFIG = {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' }
+    ]
+  };
+
+  function addMessage(msg) { messages.push(msg); renderMessages(); }
+  function renderMessages() {
+    messagesEl.innerHTML = '';
+    messages.forEach(m => {
+      const wrap = document.createElement('div');
+      wrap.className = 'chat-msg ' + (m.own ? 'own' : 'dealer');
+      if (!m.own) {
+        const name = document.createElement('div');
+        name.className = 'dealer-name';
+        name.textContent = '🤖 Dealer';
+        wrap.appendChild(name);
+      }
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = m.text;
+      wrap.appendChild(bubble);
+      messagesEl.appendChild(wrap);
+    });
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+  function showChatConnected() {
+    chatWaiting.classList.add('hidden');
+    messageForm.classList.remove('hidden');
+    messagesEl.classList.remove('hidden');
+    dealerStatus.textContent = 'Online';
+    dealerStatus.classList.add('online');
+    messageInput.disabled = false;
+    sendBtn.disabled = false;
+    messageInput.focus();
+  }
+  function showChatWaiting(code) {
+    chatWaiting.classList.remove('hidden');
+    messageForm.classList.add('hidden');
+    messagesEl.classList.add('hidden');
+    dealerStatus.textContent = 'Connecting...';
+    dealerStatus.classList.remove('online');
+    gameCodeEl.textContent = code.toUpperCase();
+  }
+
+  // ===== PEER CONNECTION =====
+  function setupConnection() {
+    const onOpen = () => {
+      if (connected) return;
+      connected = true;
+      if (connectTimeout) { clearTimeout(connectTimeout); connectTimeout = null; }
+      showChatConnected();
+      // "Greeting" automático del dealer (se añade localmente en ambos lados)
+      addMessage({
+        own: false,
+        text: "Welcome to the table! I'm your dealer. Good luck and enjoy the game. 🎴"
+      });
+    };
+    if (conn.open) onOpen();
+    else conn.on('open', onOpen);
+
+    conn.on('data', (data) => {
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'message') {
+        addMessage({ own: false, text: String(data.text || '').slice(0, 2000) });
+      }
+    });
+    conn.on('close', () => {
+      connected = false;
+      dealerStatus.textContent = 'Offline';
+      dealerStatus.classList.remove('online');
+      messageInput.disabled = true;
+      sendBtn.disabled = true;
+      addMessage({ own: false, text: 'The dealer has left the table.' });
+    });
+    conn.on('error', (err) => console.error('Connection error:', err));
+  }
+
+  function cleanup() {
+    if (connectTimeout) { clearTimeout(connectTimeout); connectTimeout = null; }
+    if (conn) { try { conn.close(); } catch (e) {} conn = null; }
+    if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+    connected = false;
+    messages = [];
+    messagesEl.innerHTML = '';
+    messageInput.value = '';
+    messageInput.disabled = false;
+    sendBtn.disabled = false;
+  }
+  function reset() {
+    cleanup();
+    gameScreen.classList.add('hidden');
+    setupScreen.classList.remove('hidden');
+    createBtn.disabled = false; createBtn.textContent = 'New Game';
+    joinBtn.disabled = false;   joinBtn.textContent = 'Join Game';
+    codeInput.value = '';
+    nameInput.focus();
+  }
+
+  // ===== CREATE =====
+  createBtn.addEventListener('click', () => {
+    const myName = nameInput.value.trim();
+    if (!myName) return alert('Enter your name first');
+    const code = Math.random().toString(36).slice(2, 8);
+
+    createBtn.disabled = true; createBtn.textContent = 'Loading...';
+    setupScreen.classList.add('hidden');
+    gameScreen.classList.remove('hidden');
+    startGame();
+    showChatWaiting(code);
+
+    peer = new Peer('cmp-' + code, { debug: 1, config: ICE_CONFIG });
+    peer.on('open', () => { dealerStatus.textContent = 'Waiting...'; });
+    peer.on('connection', (incoming) => {
+      if (conn && conn.open) { incoming.close(); return; }
+      conn = incoming;
+      setupConnection();
+    });
+    peer.on('error', (err) => {
+      console.error('Peer error:', err);
+      if (err.type === 'unavailable-id') alert('Game ID conflict. Try again.');
+      reset();
+    });
+  });
+
+  // ===== JOIN =====
+  joinBtn.addEventListener('click', () => {
+    const myName = nameInput.value.trim();
+    const code = codeInput.value.trim().toLowerCase();
+    if (!myName) return alert('Enter your name first');
+    if (code.length !== 6) return alert('Game ID must be 6 characters');
+
+    joinBtn.disabled = true; joinBtn.textContent = 'Connecting...';
+    setupScreen.classList.add('hidden');
+    gameScreen.classList.remove('hidden');
+    startGame();
+    showChatWaiting(code);
+
+    peer = new Peer({ debug: 1, config: ICE_CONFIG });
+    peer.on('open', () => {
+      conn = peer.connect('cmp-' + code, { reliable: true });
+      setupConnection();
+      connectTimeout = setTimeout(() => {
+        if (!connected) {
+          alert('Could not connect. Check the Game ID and try again.');
+          reset();
+        }
+      }, 15000);
+    });
+    peer.on('error', (err) => {
+      console.error('Peer error:', err);
+      if (err.type === 'peer-unavailable') alert('Game not found. Check the Game ID.');
+      else alert('Connection error: ' + err.type);
+      reset();
+    });
+  });
+
+  // ===== SEND MESSAGE =====
+  messageForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = messageInput.value.trim();
+    if (!text || !conn || !conn.open) return;
+    try {
+      conn.send({ type: 'message', text: text });
+      addMessage({ own: true, text: text });
+      messageInput.value = '';
+      messageInput.focus();
+    } catch (err) {
+      alert('Could not send: ' + err.message);
+    }
+  });
+
+  // ===== COPY / EXIT =====
+  copyBtn.addEventListener('click', async () => {
+    const code = gameCodeEl.textContent;
+    if (code === '------') return;
+    try {
+      await navigator.clipboard.writeText(code);
+      copyBtn.textContent = 'Copied!';
+      setTimeout(() => { copyBtn.textContent = 'Copy ID'; }, 1500);
+    } catch (e) { alert('Copy this code: ' + code); }
+  });
+  exitBtn.addEventListener('click', () => {
+    if (confirm('Exit the game? Your score and chat will be lost.')) reset();
+  });
+
+  // ===== KEYBOARD =====
+  nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') createBtn.click(); });
+  codeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') joinBtn.click(); });
+
+  // ===== UNLOAD =====
+  window.addEventListener('beforeunload', () => {
+    try { if (conn) conn.close(); } catch (e) {}
+    try { if (peer) peer.destroy(); } catch (e) {}
+  });
+
+  nameInput.focus();
+})();
+</script>
+</body>
+</html>
