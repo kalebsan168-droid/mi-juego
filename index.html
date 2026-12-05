@@ -3,12 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Card Master Póker</title>
+<meta name="referrer" content="no-referrer">
+<title>Ludo Estrellas</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,sans-serif;background:#090a0f;color:#f8fafc;height:100vh;height:100dvh;overflow:hidden}
 .hidden{display:none!important}
-button,input{font:inherit;color:inherit}
+select{background:#0d1017;border:1px solid #303749;border-radius:10px;padding:.5rem}
+button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:10px;padding:.6rem 1rem;background:#252b3b}
 button:disabled{opacity:.4;cursor:default}
 .gold{background:#fbbf24;color:#000;font-weight:700}
@@ -22,7 +24,7 @@ header{display:flex;gap:.5rem;align-items:center;padding:.6rem 1rem;background:#
 header b{flex:1}
 nav{display:none}
 main{flex:1;display:flex;min-height:0}
-#game{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;padding:1rem;background:radial-gradient(circle,#14532d,#090a0f);overflow:auto;text-align:center}
+#game{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:.7rem;padding:1rem;background:radial-gradient(circle,#14532d,#090a0f);overflow:auto;text-align:center}
 .hand{display:flex;gap:.4rem;justify-content:center}
 .card{width:min(80px,16vw);aspect-ratio:2/3;background:#fff;color:#111;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;padding:0;border:3px solid transparent}
 .card.red{color:#dc2626}
@@ -52,34 +54,49 @@ form{display:flex;gap:.5rem;padding:.6rem}
   main:not(.chatting) #social{display:none}
   main.chatting #game{display:none}
 }
+#board{width:min(94vw,50vh,520px);aspect-ratio:1;display:grid;grid-template:repeat(15,1fr)/repeat(15,1fr);background:#f8fafc;border-radius:10px;overflow:hidden;flex-shrink:0}
+.cell{border:1px solid #cbd5e1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;color:#475569;font-size:.7rem;min-width:0;min-height:0;overflow:hidden}
+.token{width:70%;height:70%;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px #000;color:#fff;font-size:.6rem;font-weight:800}
+.token:disabled{opacity:1}
+.many .token{width:48%;height:48%;border-width:1px}
+.token.can{outline:3px solid #111;animation:blink .7s infinite alternate}
+@keyframes blink{to{transform:scale(1.2)}}
+#dice{font-size:3rem;line-height:1;background:#fff;color:#111;padding:.2rem .8rem}
+#turn{font-weight:700}
 </style>
 </head>
 <body>
 
 <div id="setup">
   <div class="box">
-    <h1>🃏 Card Master Póker</h1>
+    <h1>🎲 Ludo Estrellas</h1>
     <input id="name" maxlength="20" placeholder="Tu apodo">
     <label class="check"><input type="checkbox" id="remember"> Recordar mis contactos en este dispositivo (nunca los mensajes)</label>
-    <button class="gold" id="enter">Entrar a la mesa</button>
+    <button class="gold" id="enter">Jugar</button>
   </div>
 </div>
 
 <div id="app" class="hidden">
   <header>
-    <b>♠ CARD MASTER</b>
-    <span>🪙 <span id="chips"></span></span>
-    <nav><button id="toggle">💬 / 🃏</button></nav>
+    <b>★ LUDO ESTRELLAS</b>
+    <span>🏆 <span id="trophies">0</span></span>
+    <nav><button id="toggle">💬 / 🎲</button></nav>
     <button id="exit">Salir</button>
   </header>
   <main>
     <section id="game">
-      <div>Crupier</div>
-      <div class="hand" id="dealerHand"></div>
+      <div class="row">
+        <select id="rivals" aria-label="Rivales"><option value="1">1 rival</option><option value="2">2 rivales</option><option value="3" selected>3 rivales</option></select>
+        <select id="pieces" aria-label="Fichas"><option value="2">2 fichas</option><option value="4" selected>4 fichas</option></select>
+        <select id="level" aria-label="Dificultad"><option value="0">Fácil</option><option value="1" selected>Normal</option><option value="2">Difícil</option></select>
+        <button id="restart">↻ Nueva</button>
+      </div>
+      <div id="turn"></div>
+      <div id="board"></div>
+      <div class="row"><button id="dice">🎲</button><button id="sound">🔊</button></div>
       <div id="status"></div>
-      <div class="hand" id="myHand"></div>
-      <button class="gold" id="play"></button>
-      <small>Póker de 5 cartas. Apuesta: 10 fichas. Toca las cartas que quieras cambiar.</small>
+      <small id="stats"></small>
+      <small>Saca 6 para salir. El 6 repite turno (tres seguidos lo pierdes). Comer da otro turno. En ★ nadie come. Llega a la meta con el número exacto.</small>
     </section>
 
     <aside id="social">
@@ -99,6 +116,8 @@ form{display:flex;gap:.5rem;padding:.6rem}
           <button id="back">←</button>
           <span class="avatar" id="chatAvatar"></span>
           <div class="info"><span id="chatName"></span><small id="chatState"></small></div>
+          <button id="clear" title="Borrar chat">🧹</button>
+          <button id="remove" title="Bloquear y eliminar">🚫</button>
         </div>
         <div id="msgs"></div>
         <form id="form">
@@ -127,7 +146,7 @@ if (TURN_PASS !== 'CONTRASEÑA') ice.push({
 const BOTS = [
   {id:'bot1', name:'Don Farol', avatar:'🎩', replies:['¿Seguro que no vas de farol?','Yo nunca enseño mis cartas.','Sube la apuesta si te atreves.']},
   {id:'bot2', name:'Lucky', avatar:'🍀', replies:['¡Hoy es tu día de suerte!','Siento una escalera cerca.','Baraja bien y confía.']},
-  {id:'bot3', name:'Profe Póker', avatar:'🤓', replies:['Consejo: conserva las parejas.','Con cuatro del mismo palo, cambia solo una.','Un as solo no suele bastar.']}
+  {id:'bot3', name:'Profe Dado', avatar:'🤓', replies:['Consejo: conserva las parejas.','Con cuatro del mismo palo, cambia solo una.','Un as solo no suele bastar.']}
 ];
 
 const rejected = new Set();
@@ -188,12 +207,15 @@ function render() {
     b.onclick = () => { active = c.id; c.unread = 0; render(); $('text').focus(); };
     return b;
   }));
+  const pending = [...contacts.values()].reduce((n,c) => n + c.unread, 0);
+  $('toggle').textContent = '💬 / 🎲' + (pending ? ' (' + pending + ')' : '');
   const c = contacts.get(active);
   $('list').classList.toggle('hidden', !!c);
   $('chat').classList.toggle('hidden', !c);
   if (!c) return;
   $('chatAvatar').textContent = c.avatar;
   $('chatName').textContent = c.name;
+  $('remove').classList.toggle('hidden', !!c.bot);
   $('chatState').textContent = online(c) ? 'En línea' : 'Desconectado: tus mensajes quedan en espera';
   $('msgs').replaceChildren(...c.msgs.map(m => {
     const d = el('div', 'msg' + (m.own ? ' own' : '') + (m.sys ? ' sys' : ''), m.text);
@@ -212,11 +234,16 @@ function flush(c) {
 function wire(conn) {
   const id = conn.peer.slice(PREFIX.length);
   if (!conn.peer.startsWith(PREFIX) || !isCode(id)) return conn.close();
+  if (rejected.has(id)) return conn.close();
   const session = contacts;
+  let count = 0, since = Date.now();
   const hello = () => conn.send({type:'hello', name:me.name});
   conn.on('open', () => { if (session === contacts) hello(); });
   conn.on('data', d => {
-    if (session !== contacts || !d || typeof d !== 'object') return;
+    if (session !== contacts || !d || typeof d !== 'object' || rejected.has(id)) return;
+    // Límite contra avalanchas de mensajes
+    if (Date.now() - since > 10000) { count = 0; since = Date.now(); }
+    if (++count > 60) return conn.close();
     if (d.type === 'hello') {
       if (!contacts.has(id)) {
         // Aviso único: nadie debe creer que habla con un programa
@@ -233,7 +260,11 @@ function wire(conn) {
     if (d.type === 'msg') {
       const key = String(d.id);
       if (!c.msgs.some(m => m.remoteId === key))
+        {
         addMsg(c, {remoteId:key, text:String(d.text).slice(0,1000)});
+        if (c.msgs.length > 500) c.msgs.shift();
+        if (navigator.vibrate) navigator.vibrate(60);
+      }
       conn.send({type:'ack', id:d.id});
     } else if (d.type === 'ack') {
       const m = c.queue.find(m => m.id === d.id);
@@ -288,7 +319,7 @@ $('enter').onclick = () => {
   me = {name, code: old && isCode(old.code) ? old.code : newCode()};
   contacts = new Map(BOTS.map(b => [b.id, {...b, bot:true, msgs:[], unread:0}]));
   ((old && old.contacts) || []).forEach(c => { if (isCode(c.id)) getContact(c.id, c.name); });
-  active = null; chips = 100; newTable();
+  active = null; wins = 0; games = 0; newGame();
   $('setup').classList.add('hidden'); $('app').classList.remove('hidden');
   save(); render(); startPeer();
   timer = setInterval(reconnect, 8000);
@@ -313,6 +344,17 @@ $('add').onclick = () => {
   connect(id);
 };
 $('copy').onclick = () => navigator.clipboard.writeText(me.code).catch(() => alert(me.code));
+$('clear').onclick = () => {
+  const c = contacts.get(active);
+  if (!c || !confirm('¿Borrar este chat en tu pantalla? También se cancelan los mensajes en espera.')) return;
+  c.msgs = []; if (c.queue) c.queue = []; render();
+};
+$('remove').onclick = () => {
+  const c = contacts.get(active);
+  if (!c || c.bot || !confirm('¿Bloquear y eliminar a ' + c.name + '?')) return;
+  rejected.add(c.id); if (c.conn) c.conn.close();
+  contacts.delete(c.id); active = null; save(); render();
+};
 $('back').onclick = () => { active = null; render(); };
 $('toggle').onclick = () => document.querySelector('main').classList.toggle('chatting');
 
@@ -331,79 +373,172 @@ $('form').onsubmit = e => {
   } else { c.queue.push(m); flush(c); }
 };
 
-/* ===== Póker de 5 cartas ===== */
-const NAMES = ['Carta alta','Pareja','Doble pareja','Trío','Escalera','Color','Full','Póker','Escalera de color'];
-let deck, mine, dealer, chips, phase, selected;
+/* ===== Ludo ===== */
+const TRACK = [[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],
+ [1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],
+ [8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],
+ [13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
+const SAFE = [0,8,13,21,26,34,39,47];
+const COLORS = [
+  {name:'Tú', hex:'#dc2626', start:0, home:[[7,1],[7,2],[7,3],[7,4],[7,5]], base:[1,1], goal:[7,6]},
+  {name:'Don Farol', hex:'#16a34a', start:13, home:[[1,7],[2,7],[3,7],[4,7],[5,7]], base:[1,10], goal:[6,7]},
+  {name:'Lucky', hex:'#ca8a04', start:26, home:[[7,13],[7,12],[7,11],[7,10],[7,9]], base:[10,10], goal:[7,8]},
+  {name:'Profe Dado', hex:'#2563eb', start:39, home:[[13,7],[12,7],[11,7],[10,7],[9,7]], base:[10,1], goal:[8,7]}
+];
+// Posición: -1 en casa, 0-50 recorrido, 51-55 pasillo, 56 meta
+let players, turn, die, waiting, sixes, over, wins, games, game = 0, sound = true, audio;
 
-function evaluate(hand) {
-  const count = {};
-  hand.forEach(c => count[c.v] = (count[c.v] || 0) + 1);
-  const groups = Object.entries(count).map(([v,n]) => [n, +v]).sort((a,b) => b[0]-a[0] || b[1]-a[1]);
-  let order = groups.map(g => g[1]);
-  const flush = hand.every(c => c.s === hand[0].s);
-  const wheel = order.join() === '14,5,4,3,2';
-  const straight = groups.length === 5 && (order[0] - order[4] === 4 || wheel);
-  if (wheel) order = [5,4,3,2,1];
-  const [a,b] = [groups[0][0], groups[1] ? groups[1][0] : 0];
-  const rank = straight && flush ? 8 : a === 4 ? 7 : a === 3 && b === 2 ? 6 : flush ? 5 : straight ? 4
-    : a === 3 ? 3 : a === 2 && b === 2 ? 2 : a === 2 ? 1 : 0;
-  return [rank, ...order];
+function beep(freq) {
+  if (!sound) return;
+  try {
+    audio = audio || new AudioContext();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = freq; g.gain.value = .05;
+    o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + .1);
+  } catch (e) {}
 }
-function compare(x, y) {
-  const a = evaluate(x), b = evaluate(y);
-  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i];
-  return 0;
+const later = (fn, ms) => { const g = game; setTimeout(() => { if (g === game) fn(); }, ms); };
+const square = (p, pos) => (COLORS[p].start + pos) % 52;
+
+function newGame() {
+  game++;
+  const n = +$('rivals').value;
+  const seats = n === 1 ? [0,2] : n === 2 ? [0,1,2] : [0,1,2,3];
+  players = seats.map(c => ({c, t:Array(+$('pieces').value).fill(-1)}));
+  turn = 0; die = 0; waiting = false; sixes = 0; over = false;
+  $('dice').textContent = '🎲';
+  $('status').textContent = 'Lanza el dado';
+  drawBoard();
 }
-function shuffled() {
-  const d = [];
-  for (const s of '♠♥♦♣') for (let v = 2; v <= 14; v++) d.push({s, v});
-  for (let i = d.length-1; i > 0; i--) {
-    const j = Math.floor(Math.random()*(i+1));
-    [d[i], d[j]] = [d[j], d[i]];
+function movable(pl, d) {
+  return pl.t.map((pos,i) => (pos === -1 ? d === 6 : pos < 56 && pos + d <= 56) ? i : -1).filter(i => i >= 0);
+}
+function victims(pl, pos) {
+  if (pos < 0 || pos > 50) return [];
+  const sq = square(pl.c, pos);
+  if (SAFE.includes(sq)) return [];
+  const list = [];
+  players.forEach(o => {
+    if (o !== pl) o.t.forEach((q,i) => { if (q >= 0 && q <= 50 && square(o.c,q) === sq) list.push([o,i]); });
+  });
+  return list;
+}
+function danger(pl, pos) {
+  if (pos < 0 || pos > 50 || SAFE.includes(square(pl.c,pos))) return false;
+  const sq = square(pl.c,pos);
+  return players.some(o => o !== pl && o.t.some(q => {
+    if (q < 0 || q > 50) return false;
+    const dist = (sq - square(o.c,q) + 52) % 52;
+    return dist > 0 && dist <= 6 && q + dist <= 50;
+  }));
+}
+function choose(pl, options) {
+  const level = +$('level').value;
+  if (level === 0) return options[Math.floor(Math.random()*options.length)];
+  const score = i => {
+    const from = pl.t[i], to = from === -1 ? 0 : from + die;
+    let v = to + (from === -1 ? 40 : 0) + (to === 56 ? 80 : to > 50 ? 30 : 0) + victims(pl,to).length * 100;
+    if (level === 2) v += (danger(pl,from) ? 45 : 0) - (danger(pl,to) ? 55 : 0) + (SAFE.includes(square(pl.c,to)) ? 15 : 0);
+    return v;
+  };
+  return options.reduce((a,b) => score(b) > score(a) ? b : a);
+}
+// Los bots comentan la partida en su propio chat
+function say(color, text) {
+  const c = color > 0 && contacts.get('bot' + color);
+  if (c) addMsg(c, {text});
+}
+function roll() {
+  if (over || waiting) return;
+  waiting = true;
+  die = 1 + Math.floor(Math.random()*6);
+  $('dice').textContent = '⚀⚁⚂⚃⚄⚅'[die-1];
+  beep(300);
+  const pl = players[turn], who = COLORS[pl.c].name;
+  sixes = die === 6 ? sixes + 1 : 0;
+  const options = sixes === 3 ? [] : movable(pl, die);
+  $('status').textContent = who + ': sacó ' + die + (sixes === 3 ? '. Tres seises, pierde el turno' : !options.length ? '. Sin jugada' : pl.c === 0 ? '. Elige una ficha' : '');
+  drawBoard();
+  if (!options.length) return later(() => next(false), 900);
+  if (pl.c !== 0) later(() => move(choose(pl, options)), 700);
+  else if (options.length === 1) later(() => move(options[0]), 500);
+}
+function move(i) {
+  const pl = players[turn];
+  if (over || !waiting || !movable(pl,die).includes(i)) return;
+  pl.t[i] = pl.t[i] === -1 ? 0 : pl.t[i] + die;
+  const eaten = victims(pl, pl.t[i]);
+  eaten.forEach(([o,j]) => {
+    o.t[j] = -1;
+    say(pl.c, '¡Te comí una ficha! 😎');
+    if (pl.c === 0) say(o.c, '¡Oye! Esa me la pagas.');
+  });
+  beep(eaten.length ? 150 : 600);
+  if (pl.t.every(p => p === 56)) {
+    over = true; waiting = false; games++;
+    if (pl.c === 0) wins++;
+    $('status').textContent = pl.c === 0 ? '🏆 ¡Ganaste la partida!' : COLORS[pl.c].name + ' ganó la partida';
+    say(pl.c, '¡Buena partida! ¿Revancha?');
+    beep(900);
+    return drawBoard();
   }
-  return d;
+  next(die === 6 || eaten.length > 0 || pl.t[i] === 56);
 }
-function cardEl(c, hidden, i) {
-  const b = el('button', 'card' + (hidden ? ' back' : '') + (!hidden && '♥♦'.includes(c.s) ? ' red' : ''));
-  if (!hidden) b.append(el('span','', {11:'J',12:'Q',13:'K',14:'A'}[c.v] || c.v), el('span','', c.s));
-  if (i === undefined || phase !== 'draw') b.disabled = true;
-  else {
-    if (selected.has(i)) b.classList.add('sel');
-    b.onclick = () => { selected.has(i) ? selected.delete(i) : selected.add(i); drawTable(); };
-  }
-  return b;
+function next(again) {
+  waiting = false;
+  if (!again) { turn = (turn + 1) % players.length; sixes = 0; }
+  die = 0;
+  drawBoard();
+  if (players[turn].c !== 0) later(roll, 900);
 }
-function drawTable() {
-  $('chips').textContent = chips;
-  $('myHand').replaceChildren(...mine.map((c,i) => cardEl(c, false, i)));
-  $('dealerHand').replaceChildren(...[0,1,2,3,4].map(i => cardEl(dealer[i], phase !== 'end' || !dealer[i])));
-  $('play').textContent = phase === 'draw' ? (selected.size ? 'Cambiar ' + selected.size : 'Plantarse')
-    : chips < 10 ? 'Recargar fichas' : 'Repartir';
+function drawBoard() {
+  const cells = {}, add = (r,c,bg,text) => {
+    const d = el('div','cell', text);
+    d.style.gridArea = (r+1) + '/' + (c+1);
+    if (bg) d.style.background = bg;
+    return cells[r + ',' + c] = d;
+  };
+  const extra = [];
+  TRACK.forEach(([r,c],i) => add(r,c,'', SAFE.includes(i) ? '★' : ''));
+  COLORS.forEach((col,k) => {
+    add(...TRACK[col.start], col.hex + '66', '★');
+    col.home.forEach(([r,c]) => add(r,c,col.hex + '99'));
+    add(...col.goal, col.hex);
+    const [br,bc] = col.base;
+    const yard = el('div','cell');
+    yard.style.gridArea = br + ' / ' + bc + ' / span 6 / span 6';
+    if (br === 1) yard.style.gridRow = '1 / span 6'; else yard.style.gridRow = '10 / span 6';
+    if (bc === 1) yard.style.gridColumn = '1 / span 6'; else yard.style.gridColumn = '10 / span 6';
+    yard.style.background = col.hex;
+    extra.push(yard);
+    for (let j = 0; j < 4; j++) add(br + 1 + 2*(j>>1), bc + 1 + 2*(j%2), '#fff').style.zIndex = 1;
+  });
+  players.forEach((pl,n) => {
+    const col = COLORS[pl.c];
+    const can = n === turn && pl.c === 0 && waiting && sixes < 3 ? movable(pl,die) : [];
+    pl.t.forEach((pos,i) => {
+      const [r,c] = pos === -1 ? [col.base[0] + 1 + 2*(i>>1), col.base[1] + 1 + 2*(i%2)]
+        : pos <= 50 ? TRACK[square(pl.c,pos)] : pos < 56 ? col.home[pos-51] : col.goal;
+      const b = el('button', 'token' + (can.includes(i) ? ' can' : ''), String(i+1));
+      b.style.background = col.hex;
+      b.disabled = !can.includes(i);
+      b.onclick = () => move(i);
+      cells[r + ',' + c].append(b);
+    });
+  });
+  Object.values(cells).forEach(d => { if (d.children.length > 1) d.classList.add('many'); });
+  $('board').replaceChildren(...extra, ...Object.values(cells));
+  const col = COLORS[players[turn].c];
+  $('turn').textContent = over ? 'Partida terminada' : 'Turno: ' + col.name;
+  $('turn').style.color = col.hex;
+  $('dice').disabled = over || waiting || players[turn].c !== 0;
+  $('trophies').textContent = wins;
+  $('stats').textContent = 'Partidas: ' + games + ' · Ganadas: ' + wins;
 }
-function newTable() {
-  mine = []; dealer = []; selected = new Set(); phase = 'start';
-  $('status').textContent = 'Pulsa Repartir';
-  drawTable();
-}
-$('play').onclick = () => {
-  if (phase !== 'draw') {
-    if (chips < 10) { chips = 100; return drawTable(); }
-    chips -= 10; deck = shuffled(); selected = new Set(); phase = 'draw';
-    mine = deck.splice(0,5); dealer = deck.splice(0,5);
-    $('status').textContent = 'Tienes: ' + NAMES[evaluate(mine)[0]];
-  } else {
-    selected.forEach(i => mine[i] = deck.pop());
-    // El crupier conserva escaleras o mejor, y sus cartas repetidas
-    if (evaluate(dealer)[0] < 4)
-      dealer = dealer.map(c => dealer.filter(x => x.v === c.v).length > 1 || c.v === 14 ? c : deck.pop());
-    phase = 'end';
-    const r = compare(mine, dealer);
-    chips += r > 0 ? 20 : r === 0 ? 10 : 0;
-    $('status').textContent = (r > 0 ? '¡Ganaste! ' : r < 0 ? 'Gana el crupier. ' : 'Empate. ')
-      + NAMES[evaluate(mine)[0]] + ' vs ' + NAMES[evaluate(dealer)[0]];
-  }
-  drawTable();
-};
+$('dice').onclick = roll;
+$('restart').onclick = () => { if (over || confirm('¿Empezar otra partida?')) newGame(); };
+$('rivals').onchange = $('pieces').onchange = newGame;
+$('sound').onclick = () => { sound = !sound; $('sound').textContent = sound ? '🔊' : '🔇'; };
 </script>
 </body>
 </html>
